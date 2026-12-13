@@ -69,13 +69,14 @@
   .i1 { padding-left: calc(1em + var(--indent)); }
   .i2 { padding-left: calc(1em + 2 * var(--indent)); }
   .i3 { padding-left: calc(1em + 3 * var(--indent)); }
-  /* "*   *   *   *   *" under the poem, marking its end */
+  /* "* * * * *" under the poem, marking its end (typewriter, like the counter) */
   .poem-end {
-    font-family: var(--font-hand);
-    font-size: var(--size-poem);
+    font-family: var(--font-type);
+    font-size: var(--size-caption);
     color: var(--ink-soft);
     text-align: center;
-    white-space: pre;
+    letter-spacing: 0.35em;
+    padding-left: 0.35em; /* balances the spacing after the last star */
     margin: 36px 0 0;
   }
 
@@ -146,7 +147,7 @@
         <span class="l i2">of The Attack of Saliva?!?</span>
       </p>
     </div>
-    <p class="poem-end" aria-hidden="true">*   *   *   *   *</p>
+    <p class="poem-end" aria-hidden="true">* * * * *</p>
   </section>
 
   <!-- Hidden until the count loads, so a broken counter never shows. -->

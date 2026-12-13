@@ -27,3 +27,4 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-12-13 | Spelling corrected to "embarrassment" (two r's) | Caroline realised the original was misspelled | |
 | 2026-12-13 | `*   *   *   *   *` under the poem; counter moved right below it (no longer a full screen down) | Caroline: counter was "a fair way down" | |
 | 2026-12-13 | Guestbook dropped; no photo of the framed poem | Caroline: "I don't want to complicate it" | |
+| 2026-12-13 | End marker set in the typewriter font, tighter (`* * * * *`) | The handwriting font drew the stars spiky; Caroline may still pick another option | |
