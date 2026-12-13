@@ -22,3 +22,9 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-10-24 | Country display changed to one line per country with counts ("4 from the UK"), max 8 lines + "elsewhere" | Clare's request | |
 | 2026-10-24 | Reset endpoint protected by a `RESET_TOKEN` environment variable | Zero the count before the book goes to print | |
 | 2026-10-24 | New storage key `counts-v2`; the old test counts are left behind | Clean start; old data was all test visits | |
+| 2026-12-13 | Iteration 1 tested by Caroline: all checks passed (phone, PC, friend abroad); colours and fonts approved | Feedback form, iteration 1 test | |
+| 2026-12-13 | Poem title without "!": "The Attack of Saliva" | Caroline's feedback | |
+| 2026-12-13 | Spelling corrected to "embarrassment" (two r's) | Caroline realised the original was misspelled | |
+| 2026-12-13 | `*   *   *   *   *` under the poem; counter moved right below it (no longer a full screen down) | Caroline: counter was "a fair way down" | |
+| 2026-12-13 | Guestbook dropped; no photo of the framed poem | Caroline: "I don't want to complicate it" | |
+| 2026-12-13 | End marker set in the typewriter font, tighter (`* * * * *`) | The handwriting font drew the stars spiky; Caroline may still pick another option | |
