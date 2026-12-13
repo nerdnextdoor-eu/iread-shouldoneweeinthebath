@@ -22,7 +22,7 @@ The page the QR code at the back of *Should One Wee In The Bath?* (by Caroline) 
 
 ## Editing
 
-- **The poem:** in `public/index.html`, each line is a `<span class="l">`. Indents are classes: `i1`, `i2`, `i3` (one, two, three steps). Stanzas are `<p class="stanza">`. Keep Caroline's original spelling ("embarassment") and the underlined "you".
+- **The poem:** in `public/index.html`, each line is a `<span class="l">`. Indents are classes: `i1`, `i2`, `i3` (one, two, three steps). Stanzas are `<p class="stanza">`. Keep the underlined "you". The title has no exclamation mark (Caroline's request, iteration 2). The line `*   *   *   *   *` (`<p class="poem-end">`) marks the end of the poem; the counter sits right below it.
 - **Colours, fonts, sizes:** the `:root` block at the top of the `<style>` in `public/index.html`. Change a value there and it updates everywhere.
 - **Wording above the poem or under the number:** search for "Here's your bonus poem" or "readers who like to wee in the bath".
 

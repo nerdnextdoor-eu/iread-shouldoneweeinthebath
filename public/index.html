@@ -46,7 +46,7 @@
   main { max-width: var(--page-width); margin: 0 auto; padding: 0 24px; }
 
   /* ---- Poem ---- */
-  .poem-section { padding: 40px 0 64px; }
+  .poem-section { padding: 40px 0 0; }
   .intro {
     font-family: var(--font-type);
     font-size: var(--size-intro);
@@ -69,15 +69,23 @@
   .i1 { padding-left: calc(1em + var(--indent)); }
   .i2 { padding-left: calc(1em + 2 * var(--indent)); }
   .i3 { padding-left: calc(1em + 3 * var(--indent)); }
+  /* "*   *   *   *   *" under the poem, marking its end */
+  .poem-end {
+    font-family: var(--font-hand);
+    font-size: var(--size-poem);
+    color: var(--ink-soft);
+    text-align: center;
+    white-space: pre;
+    margin: 36px 0 0;
+  }
 
   /* ---- Counter ---- */
+  /* Sits right below the poem's end marker. */
   .counter-section {
-    min-height: 100vh;
-    min-height: 100svh;
     display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
+    align-items: center;
     text-align: center;
-    padding: 48px 0;
+    padding: 32px 0 64px;
   }
   .counter-section[hidden] { display: none; }
   .count {
@@ -103,13 +111,13 @@
 <main>
   <section class="poem-section" aria-labelledby="poem-title">
     <p class="intro">Here's your bonus poem</p>
-    <h1 class="poem-title" id="poem-title">The Attack of Saliva!</h1>
+    <h1 class="poem-title" id="poem-title">The Attack of Saliva</h1>
 
     <div class="poem">
       <p class="stanza">
         <span class="l">Waking up</span>
         <span class="l">Hands quick to the face</span>
-        <span class="l">To hide the embarassment</span>
+        <span class="l">To hide the embarrassment</span>
         <span class="l">Of my disgrace;</span>
         <span class="l">In the etiquette of sleep</span>
         <span class="l">I've not been schooled</span>
@@ -138,6 +146,7 @@
         <span class="l i2">of The Attack of Saliva?!?</span>
       </p>
     </div>
+    <p class="poem-end" aria-hidden="true">*   *   *   *   *</p>
   </section>
 
   <!-- Hidden until the count loads, so a broken counter never shows. -->
