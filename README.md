@@ -1,11 +1,12 @@
 # iread.shouldoneweeinthebath.stream
 
-The page the QR code at the back of *Should One Wee In The Bath?* (by Caroline) points to: a bonus poem and a count of readers.
+The page the QR code at the back of *Should One Wee In The Bath?* (by Caroline) points to: a bonus poem, a count of readers and (optional, iteration 3) a moderated guestbook.
 
 - **Client:** Caroline (pro bono, Nerd Next Door)
 - **Live URL:** https://iread.shouldoneweeinthebath.stream
 - **URL in the book's QR code:** https://iread.shouldoneweeinthebath.stream/?s=qr
-- **Hosting:** Netlify (page + one serverless function + Netlify Blobs for the counts)
+- **Hosting:** Netlify (page + serverless functions + Netlify Blobs for counts and guestbook)
+- **Guestbook:** off unless `GUESTBOOK_ENABLED=true`; setup, handover and removal in [`docs/GUESTBOOK.md`](docs/GUESTBOOK.md)
 - **Code:** this GitHub repo; Netlify deploys it automatically
 
 ## What's where
@@ -16,8 +17,12 @@ The page the QR code at the back of *Should One Wee In The Bath?* (by Caroline) 
 | `public/fonts/` | Special Elite and Architects Daughter, stored on this site (licences included) |
 | `netlify/functions/count.mjs` | The counter, at `/api/count` |
 | `lib/tally.mjs` | Counting logic (kept separate so it can be tested) |
-| `test/tally.test.mjs` | Tests for the counting logic |
-| `netlify.toml` | Netlify settings: publish `public/`, no build step |
+| `test/*.test.mjs` | Tests (`npm test`): counter, guestbook, CAPTCHA, admin login check, both functions end to end |
+| `netlify/functions/guestbook.mjs`, `admin.mjs` | Guestbook API and admin API (see `docs/GUESTBOOK.md`) |
+| `public/admin/` | Admin portal: approve/delete notes, counter data and reset |
+| `public/vendor/` | ALTCHA and Auth0 browser libraries, stored on this site (MIT licences included) |
+| `lib/guestbook.mjs`, `captcha.mjs`, `auth.mjs`, `notify.mjs`, `env.mjs` | Guestbook logic |
+| `netlify.toml` | Netlify settings: publish `public/`, no build step; security headers for `/admin/` |
 | `docs/LOG.md` | Decisions and time log for the project report |
 
 ## Editing
@@ -42,7 +47,7 @@ The page the QR code at the back of *Should One Wee In The Bath?* (by Caroline) 
 
 **Ad blockers:** the counter is on the page's own address, not a third-party analytics service, so ad blockers have no reason to block it.
 
-**See all the counts:** open https://iread.shouldoneweeinthebath.stream/api/count in a browser. It shows everything without adding a visit:
+**See all the counts:** in the admin portal (`/admin/`), or open https://iread.shouldoneweeinthebath.stream/api/count in a browser. It shows everything without adding a visit:
 
 ```json
 { "since": "...", "qr": { "loads": 12, "countries": { "GB": 8, "NL": 4 } },
@@ -91,6 +96,8 @@ Run the tests before merging: `npm install`, then `npm test`.
 | Netlify | Hosting, function, counts | Clare (Nerd Next Door) | *(password manager entry: fill in)* |
 | Cloudflare | DNS for shouldoneweeinthebath.stream | Caroline | *(fill in)* |
 | Domain registrar | Renewal of shouldoneweeinthebath.stream | Caroline | *(fill in)* |
+| Brevo | Guestbook emails + admin login codes | Nerd Next Door (Proton alias) | *(fill in)* |
+| Auth0 | Admin login for `/admin/` | Nerd Next Door (Proton alias); Clare's NND address as 2nd admin | *(fill in)* |
 
 ## Maintenance
 

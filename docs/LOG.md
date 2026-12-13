@@ -28,3 +28,9 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-12-13 | `*   *   *   *   *` under the poem; counter moved right below it (no longer a full screen down) | Caroline: counter was "a fair way down" | |
 | 2026-12-13 | Guestbook dropped; no photo of the framed poem | Caroline: "I don't want to complicate it" | |
 | 2026-12-13 | End marker set in the typewriter font, tighter (`* * * * *`) | The handwriting font drew the stars spiky; Caroline may still pick another option | |
+| 2026-12-13 | Guestbook back on as Clare's own project (iteration 3); offered to Caroline once stable; must be removable | Clare: Caroline likely didn't want to burden us | |
+| 2026-12-13 | Posts go to our own function, not Netlify Forms | Forms' 100/month limit auto-upgrades and bills; only reCAPTCHA (Google) can be enforced; no country | |
+| 2026-12-13 | CAPTCHA: ALTCHA (self-hosted proof-of-work, MIT), cost 2000; honeypot field | Privacy-friendly; ~2-3 s solve vs ~6 s at the example's 5000 | |
+| 2026-12-13 | Admin login: Auth0 passwordless email code, one admin, checked by user ID on every request | Clare's choice; no passwords stored by us | |
+| 2026-12-13 | Email via Brevo from `notify.shouldoneweeinthebath.stream`; accounts owned by a Proton alias | EU provider; own subdomain keeps Caroline's domain clean; per-project alias keeps clients separate | |
+| 2026-12-13 | Guestbook built on branch `iteration-3-guestbook`: functions, admin page, tests (13 new), setup guide `docs/GUESTBOOK.md` | | |
