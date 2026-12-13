@@ -56,15 +56,26 @@
   }
 
   // ---- Guestbook ----
+  function line(cls, text) {
+    var p = document.createElement("p");
+    p.className = cls;
+    p.textContent = text;
+    return p;
+  }
+
   function entryCard(entry, kind) {
     var card = document.createElement("article");
     card.className = "entry";
-    var meta = document.createElement("p");
-    meta.className = "meta";
-    meta.textContent = (entry.name || "No name") + " · " + country(entry.country) + " · " + when(entry.at);
-    var text = document.createElement("p");
-    text.className = "text";
-    text.textContent = entry.message;
+    if (kind === "request") {
+      card.appendChild(line("meta", when(entry.at)));
+      if (entry.about) card.appendChild(line("about", "About: " + entry.about));
+    } else {
+      card.appendChild(line("meta", (entry.name || "No name") + " · " + country(entry.country) + " · " + when(entry.at)));
+    }
+    card.appendChild(line("text", entry.message));
+    if (kind === "request") {
+      card.appendChild(line("reply", entry.email ? "Reply to: " + entry.email : "No email given (no reply wanted)"));
+    }
     var actions = document.createElement("div");
     actions.className = "actions";
 
@@ -78,20 +89,19 @@
     // Delete asks once more on the same button, so a slip of the thumb can't delete.
     var del = document.createElement("button");
     del.className = "delete";
-    del.textContent = "Delete";
+    var label = kind === "request" ? "Done, delete" : "Delete";
+    del.textContent = label;
     del.addEventListener("click", function () {
       if (!del.classList.contains("sure")) {
         del.classList.add("sure");
-        del.textContent = "Sure? Delete";
-        setTimeout(function () { del.classList.remove("sure"); del.textContent = "Delete"; }, 4000);
+        del.textContent = "Sure? " + label;
+        setTimeout(function () { del.classList.remove("sure"); del.textContent = label; }, 4000);
         return;
       }
       act("delete", entry.id, "Deleted.");
     });
     actions.appendChild(del);
 
-    card.appendChild(meta);
-    card.appendChild(text);
     card.appendChild(actions);
     return card;
   }
@@ -114,6 +124,9 @@
     $("approved-count").textContent = data.approved.length;
     renderList("pending", data.pending, "pending", "No new messages.");
     renderList("approved", data.approved, "approved", "Nothing on the page yet.");
+    var requests = data.requests || [];
+    $("requests-count").textContent = requests.length;
+    renderList("requests", requests, "request", "No messages.");
     if ("enabled" in data) $("disabled-note").hidden = data.enabled;
   }
 

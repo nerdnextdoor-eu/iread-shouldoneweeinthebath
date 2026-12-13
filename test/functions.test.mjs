@@ -60,8 +60,8 @@ after(async () => {
 
 const ctx = (extra = {}) => ({ geo: { country: { code: "GB" } }, waitUntil: undefined, ...extra });
 
-async function callGuestbook(method, { query = "", body } = {}) {
-  const req = new Request(`${SITE}/api/guestbook${query}`, {
+async function callGuestbook(method, { query = "", body, path = "/api/guestbook" } = {}) {
+  const req = new Request(`${SITE}${path}${query}`, {
     method, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
   });
   const res = await guestbook(req, ctx());
@@ -160,6 +160,38 @@ test("switched off: the public API says so and accepts nothing", async () => {
   try {
     assert.deepEqual((await callGuestbook("GET")).body, { enabled: false });
     assert.deepEqual((await callGuestbook("POST", { body: { message: "hi" } })).body, { enabled: false });
+  } finally {
+    process.env.GUESTBOOK_ENABLED = "true";
+  }
+});
+
+test("privacy requests work even with the guestbook off; admin sees and deletes them", async () => {
+  process.env.GUESTBOOK_ENABLED = "false";
+  try {
+    const sentBefore = emails.length;
+    const { body: challenge } = await callGuestbook("GET", { path: "/api/request", query: "?challenge=1" });
+    const solution = await solveChallenge({ challenge, deriveKey });
+    const altcha = btoa(JSON.stringify({ challenge, solution }));
+    const res = await callGuestbook("POST", { path: "/api/request", body: {
+      about: "Anna, December 2026", message: "Please remove my note", email: "anna@example.org", altcha,
+    } });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(emails.length, sentBefore + 1);
+    assert.match(emails.at(-1).subject, /privacy page/);
+    assert.doesNotMatch(JSON.stringify(emails.at(-1)), /anna@example\.org|remove my note/);
+
+    const token = await adminToken();
+    const { body } = await callAdmin("GET", "entries", { token });
+    const reqs = body.requests.filter((r) => r.email === "anna@example.org");
+    assert.equal(reqs.length, 1);
+    const after = await callAdmin("POST", "delete", { token, body: { id: reqs[0].id } });
+    assert.ok(!JSON.stringify(after.body).includes("anna@example.org"));
+
+    // without a CAPTCHA: refused; bad email: refused before the CAPTCHA is used
+    assert.equal((await callGuestbook("POST", { path: "/api/request", body: { message: "x" } })).body.error, "captcha");
+    assert.equal((await callGuestbook("POST", { path: "/api/request", body: { message: "x", email: "nope" } })).body.error, "email");
+    // GET without challenge isn't a thing
+    assert.equal((await callGuestbook("GET", { path: "/api/request" })).status, 404);
   } finally {
     process.env.GUESTBOOK_ENABLED = "true";
   }

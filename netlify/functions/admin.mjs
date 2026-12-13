@@ -3,9 +3,10 @@
 // GET  /api/admin/config         public: what the login page needs (Auth0 domain,
 //                                client ID, API identifier). None of it is secret.
 // Everything below needs a valid Auth0 access token of the admin (see lib/auth.mjs):
-// GET  /api/admin/entries        { enabled, pending, approved }
+// GET  /api/admin/entries        { enabled, pending, approved, requests }
 // POST /api/admin/approve        { id }
-// POST /api/admin/delete         { id }
+// POST /api/admin/delete         { id }   a note or a request (deleting a request
+//                                         also deletes any email address in it)
 // GET  /api/admin/counts         the reader counter, all of it
 // POST /api/admin/reset-counter  { confirm: "reset_the_counter" }
 //
@@ -54,8 +55,8 @@ export default async (req, context) => {
 
   try {
     if (req.method === "GET" && action === "entries") {
-      const { pending, approved } = await readBook(book());
-      return json({ enabled: guestbookEnabled(), pending, approved });
+      const { pending, approved, requests } = await readBook(book());
+      return json({ enabled: guestbookEnabled(), pending, approved, requests });
     }
     if (req.method === "GET" && action === "counts") {
       return json(await readCounts(counter()));
@@ -67,8 +68,8 @@ export default async (req, context) => {
       if (action === "approve" || action === "delete") {
         if (typeof body.id !== "string") return json({ error: "bad_request" }, 400);
         const change = action === "approve" ? approve : remove;
-        const { pending, approved } = await updateBook(book(), (b) => change(b, body.id));
-        return json({ pending, approved });
+        const { pending, approved, requests } = await updateBook(book(), (b) => change(b, body.id));
+        return json({ pending, approved, requests });
       }
       if (action === "reset-counter") {
         if (body.confirm !== RESET_PHRASE) return json({ error: "confirm" }, 400);

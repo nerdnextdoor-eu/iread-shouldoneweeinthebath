@@ -6,7 +6,7 @@ import { deriveKey } from "altcha-lib/algorithms/pbkdf2";
 import { generateKeyPair, exportJWK, SignJWT, createLocalJWKSet } from "jose";
 import {
   LIMITS, emptyBook, cleanName, cleanMessage, makeEntry, addPending, approve, remove,
-  publicEntries, BookFullError, usedChallengeStore,
+  publicEntries, BookFullError, usedChallengeStore, makeRequest, addRequest, cleanEmail,
 } from "../lib/guestbook.mjs";
 import { newChallenge, checkSolution } from "../lib/captcha.mjs";
 import { requireAdmin, NotAllowed } from "../lib/auth.mjs";
@@ -61,6 +61,40 @@ test("new messages are refused when too many are waiting", () => {
   let book = emptyBook();
   for (let i = 0; i < LIMITS.pending; i++) book = addPending(book, makeEntry({ message: "m" + i }, { id: String(i) }).entry);
   assert.throws(() => addPending(book, makeEntry({ message: "one more" }).entry), BookFullError);
+});
+
+// ---------- contact / removal requests ----------
+
+test("requests: message needed, email optional but must look like one", () => {
+  assert.equal(makeRequest({ message: "  " }).error, "empty");
+  assert.equal(makeRequest({ message: "remove mine", email: "not an email" }).error, "email");
+  assert.equal(makeRequest({ message: "remove mine", email: "" }).request.email, "");
+  const r = makeRequest({ about: "Anna, Dec 2026, 'My nan read'", message: "Please remove it", email: " a@b.co " }).request;
+  assert.equal(r.email, "a@b.co");
+  assert.equal(r.about, "Anna, Dec 2026, 'My nan read'");
+  assert.equal(cleanEmail("x".repeat(250) + "@b.co"), null);
+});
+
+test("deleting a request removes it (and its email) without touching notes", () => {
+  let book = addPending(emptyBook(), makeEntry({ message: "note" }, { id: "n" }).entry);
+  book = addRequest(book, makeRequest({ message: "hi", email: "a@b.co" }, { id: "r" }).request);
+  book = approve(book, "n");
+  assert.equal(book.requests.length, 1, "approve keeps requests");
+  book = remove(book, "r");
+  assert.deepEqual(book.requests, []);
+  assert.equal(book.approved.length, 1);
+  assert.doesNotMatch(JSON.stringify(book), /a@b\.co/);
+});
+
+test("requests never reach the public page", () => {
+  const book = addRequest(emptyBook(), makeRequest({ message: "secret", email: "a@b.co" }).request);
+  assert.deepEqual(publicEntries(book), []);
+});
+
+test("too many open requests are refused", () => {
+  let book = emptyBook();
+  for (let i = 0; i < LIMITS.requests; i++) book = addRequest(book, makeRequest({ message: "m" }, { id: String(i) }).request);
+  assert.throws(() => addRequest(book, makeRequest({ message: "one more" }).request), BookFullError);
 });
 
 // ---------- CAPTCHA ----------

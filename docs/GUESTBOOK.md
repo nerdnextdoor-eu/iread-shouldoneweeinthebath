@@ -17,6 +17,10 @@ section stays hidden and the poem and counter work as before.
    deletes notes. Approved notes appear on the page, newest first (20 shown).
 5. The admin page also shows the reader counter, and can reset it after typing
    `reset_the_counter`.
+6. `/privacy/` explains what's stored and has a contact/removal form. Messages go to
+   `/api/request` (always on, even when the guestbook is off), wait in the admin page
+   under "Messages via the privacy page", and the admin gets the same kind of email.
+   The reader's email address is optional and is deleted with the message.
 
 Stored per note: name (if given), note, country code, date and time. No email
 address, no IP address, nothing on the reader's device.
@@ -24,8 +28,9 @@ address, no IP address, nothing on the reader's device.
 | Piece | File |
 |---|---|
 | Public form and list | `public/index.html` (the second `<script>`) |
+| Privacy page and contact form | `public/privacy/index.html`, `public/privacy/privacy.js` |
 | Admin page | `public/admin/index.html`, `public/admin/admin.js` |
-| Public API | `netlify/functions/guestbook.mjs` → `/api/guestbook` |
+| Public API | `netlify/functions/guestbook.mjs` → `/api/guestbook`, `/api/request` |
 | Admin API | `netlify/functions/admin.mjs` → `/api/admin/*` |
 | Logic | `lib/guestbook.mjs`, `lib/captcha.mjs`, `lib/auth.mjs`, `lib/notify.mjs`, `lib/env.mjs` |
 | Browser libraries (self-hosted) | `public/vendor/` (ALTCHA 3.9.0, auth0-spa-js 2.31.0; MIT licences included) |
@@ -80,11 +85,19 @@ Brevo says senders on an authenticated domain don't need verifying.
 4. **Authentication → Passwordless → Email**: switch on. In Settings, set From to
    `noreply@notify.shouldoneweeinthebath.stream`, turn on **Disable Sign Ups**, save.
    In its Applications tab, enable it for `iread admin`.
-5. **Application `iread admin` → Connections**: switch **off** every other connection
-   (Username-Password, Google), so the only way in is the emailed code.
-6. **User Management → Users → Create user**: connection Email (passwordless), email = the
-   Proton alias (the test admin). Open the user and copy **user_id** (looks like
-   `email|65f…`): this is `ADMIN_USER_ID`.
+5. **Application `iread admin` → Connections**: switch off Google. For testing, keep
+   Username-Password-Authentication **on**, with **Disable Sign Ups** on in that database
+   connection's settings.
+6. **The admin user.** Auth0 can't create passwordless (email code) users from the dashboard
+   (Auth0 docs, Passwordless). So, in two stages:
+   - *For testing:* **User Management → Users → Create user** on Username-Password-Authentication,
+     with the Proton alias and a strong password (password manager). Copy its **user_id**
+     (`auth0|…`): this is `ADMIN_USER_ID`. This login doesn't depend on email working.
+   - *Before handover, switch to the email code:* on the passwordless Email connection, turn
+     **Disable Sign Ups** off for a moment, sign in once at `/admin/` with the email code (Auth0
+     creates the user on first login), turn **Disable Sign Ups** back on. Copy the new user_id
+     (`email|…`) into `ADMIN_USER_ID`, redeploy, delete the password user and switch
+     Username-Password-Authentication off for the app.
 7. **Branding → Email Provider**: use your own provider → SMTP, with Brevo's SMTP server,
    port, login and SMTP key from step 1.6. From: `noreply@notify.shouldoneweeinthebath.stream`.
    Send a test email.
@@ -96,8 +109,11 @@ In your password manager, generate a random password of 40+ characters. This is
 `ALTCHA_SECRET`. Changing it later only invalidates puzzles in progress.
 
 ### 4. Netlify: settings
-Site → **Site configuration → Environment variables → Add a variable**, scope
-**Functions**, same value for all deploy contexts. Mark the keys as secret where offered.
+Site → **Project configuration → Environment variables**. Either add each variable, or
+**Import from a .env file** with the values that aren't secret (scope **Functions**, all
+deploy contexts; an import gives all its variables the same scopes). Then add
+`ALTCHA_SECRET` and `BREVO_API_KEY` by hand and, under Options → Edit, tick
+**Contains secret values**. Never put the two secrets in a file or a chat.
 
 | Name | Value |
 |---|---|
@@ -109,7 +125,7 @@ Site → **Site configuration → Environment variables → Add a variable**, sc
 | `AUTH0_DOMAIN` | from step 2.2, without `https://` |
 | `AUTH0_CLIENT_ID` | from step 2.2 |
 | `AUTH0_AUDIENCE` | `https://iread.shouldoneweeinthebath.stream/api/admin` |
-| `ADMIN_USER_ID` | from step 2.6 |
+| `ADMIN_USER_ID` | from step 2.6 (`auth0|…` for testing, `email|…` after the switch) |
 
 Then redeploy the preview (settings only apply to new deploys).
 
@@ -117,15 +133,25 @@ Then redeploy the preview (settings only apply to new deploys).
 1. Open the preview page, leave a note. You get the email within a minute or two.
 2. Open `/admin/` on the preview, sign in with the code, approve, check the page, delete.
 3. Leave a note while the "I'm not a robot" box is still working; it should still go through.
+4. Send a message from `/privacy/`; it appears under "Messages via the privacy page".
 
 Note: previews and the live site share the same storage. Test notes show up on the
 live site once it's merged unless deleted, and **resetting the counter on a preview
 resets the real counter**.
 
+## If an email doesn't arrive
+
+- Auth0 (login codes): **Monitoring → Logs**, filter on **Failed Sending Notification**; the
+  log names the cause (e.g. 535 = wrong SMTP login or key).
+- Brevo (both kinds): the transactional email logs in Brevo.
+- The "from" address must be on the authenticated domain, in both Auth0's email provider and
+  the passwordless Email connection settings. Check the spam folder too.
+
 ## Handover to Caroline
 
 Only the portal user changes; the accounts stay with Nerd Next Door.
-1. Auth0 → Users → **Create user**, connection Email, Caroline's address. Copy her user_id.
+1. Create Caroline's email-code user the same way as step 2.6 (sign-ups off for a moment, she
+   signs in once with her address, sign-ups back on). Copy her user_id.
 2. Netlify: set `ADMIN_USER_ID` to her user_id and `ADMIN_EMAIL` to her address. Redeploy.
 3. Auth0 → Users: delete the test user (the Proton alias).
 4. Send her the link `https://iread.shouldoneweeinthebath.stream/admin/` and tell her:
@@ -146,7 +172,8 @@ page still works.
 2. Delete the notes: in Netlify's Blobs view, delete the entries of the store `guestbook`.
    If the dashboard doesn't offer that, keep the code one deploy longer with a one-off call to
    `getStore("guestbook").deleteAll()` (a Blobs API method) before removing it.
-3. In the repo, delete: `netlify/functions/guestbook.mjs`, `netlify/functions/admin.mjs`,
+3. Keep `/privacy/` and `/api/request` for a while (people may still ask about old notes),
+   then rewrite the privacy page for the counter alone. In the repo, delete: `netlify/functions/guestbook.mjs`, `netlify/functions/admin.mjs`,
    `lib/guestbook.mjs`, `lib/captcha.mjs`, `lib/auth.mjs`, `lib/notify.mjs`, `lib/env.mjs`,
    `public/admin/`, `public/vendor/`, `test/guestbook.test.mjs`, `test/functions.test.mjs`,
    the guestbook `<section>`, CSS block and second `<script>` in `public/index.html`, the
@@ -167,5 +194,5 @@ The counter keeps working throughout; its reset is still available with `RESET_T
 - **Emails:** one per note. Brevo's free 300/day is far above what a book page needs.
 - **Login sessions:** the admin page keeps the login in memory only; after closing the page,
   sign in again (Auth0 may remember the browser for a while and skip the code).
-- **Wording to confirm with Caroline:** the privacy note says "To have your note removed,
-  contact the author." If she prefers an email address there, add it.
+- **Wording to confirm with Caroline:** the whole `/privacy/` page (a draft, not legal advice),
+  in particular how she wants to be named as the person responsible.

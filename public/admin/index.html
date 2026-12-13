@@ -48,6 +48,8 @@
   .entry { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 0 0 12px; }
   .entry .meta { font-size: 13px; color: var(--ink-soft); margin: 0 0 6px; }
   .entry .text { font-family: var(--font-hand); font-size: 17px; margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .entry .about { font-size: 14px; margin: 0 0 6px; }
+  .entry .reply { font-size: 14px; margin: 0 0 12px; overflow-wrap: anywhere; }
   .entry .actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .empty { color: var(--ink-soft); font-style: italic; margin: 0; }
 
@@ -100,6 +102,10 @@
     <h2>On the page <span class="badge" id="approved-count">0</span></h2>
     <p class="hint">The newest 20 are shown, newest first.</p>
     <div id="approved"></div>
+
+    <h2>Messages via the privacy page <span class="badge" id="requests-count">0</span></h2>
+    <p class="hint">For example, a reader asking for their note to be removed. Delete the message once you've dealt with it: that also deletes any email address in it.</p>
+    <div id="requests"></div>
 
     <h2>Reader counter</h2>
     <p class="count" id="readers">–</p>

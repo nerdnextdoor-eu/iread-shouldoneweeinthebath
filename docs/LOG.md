@@ -34,3 +34,5 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-12-13 | Admin login: Auth0 passwordless email code, one admin, checked by user ID on every request | Clare's choice; no passwords stored by us | |
 | 2026-12-13 | Email via Brevo from `notify.shouldoneweeinthebath.stream`; accounts owned by a Proton alias | EU provider; own subdomain keeps Caroline's domain clean; per-project alias keeps clients separate | |
 | 2026-12-13 | Guestbook built on branch `iteration-3-guestbook`: functions, admin page, tests (13 new), setup guide `docs/GUESTBOOK.md` | | |
+| 2026-12-14 | Privacy page `/privacy/` with contact/removal form (`/api/request`, optional email, deleted with the message); footer link on the page | GDPR Art. 13 asks for the controller's identity and contact details; Clare: no email address on the page | |
+| 2026-12-14 | Admin user: password user for testing, email-code user before handover | Auth0 can't create passwordless users in the dashboard | |

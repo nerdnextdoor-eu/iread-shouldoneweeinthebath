@@ -1,35 +1,39 @@
-// Netlify Function at /api/guestbook (public)
+// Netlify Function for the public side of the guestbook and the privacy page.
 //
-// GET  /api/guestbook              { enabled, entries }  approved messages, newest first
-// GET  /api/guestbook?challenge=1  a fresh ALTCHA challenge for the form
-// POST /api/guestbook              JSON { name?, message, altcha, website }
-//                                  "website" is the honeypot: people never see it,
-//                                  simple bots fill it in.
+// /api/guestbook (only when the Netlify setting GUESTBOOK_ENABLED is "true")
+//   GET               { enabled, entries }  approved notes, newest first
+//   GET ?challenge=1  a fresh ALTCHA challenge for the form
+//   POST              JSON { name?, message, altcha, website }
+//                     "website" is the honeypot: people never see it, simple bots fill it in.
+//   A new note is stored as "pending" and the admin gets an email. Nothing is shown on
+//   the page until the admin approves it in /admin/.
 //
-// A new message is stored as "pending" and the admin gets an email. Nothing is
-// shown on the page until the admin approves it in /admin.
+// /api/request (always on, so people can ask for removal even after the guestbook closes)
+//   GET ?challenge=1  a fresh ALTCHA challenge
+//   POST              JSON { about?, message, email?, altcha, website }
+//   Stored as an open request for the admin; the admin gets an email (no content).
 //
-// Switched off unless the Netlify setting GUESTBOOK_ENABLED is "true".
 // Other settings: ALTCHA_SECRET, BREVO_API_KEY, MAIL_FROM, ADMIN_EMAIL.
 import { getStore } from "@netlify/blobs";
 import { env, guestbookEnabled } from "../../lib/env.mjs";
 import { newChallenge, checkSolution } from "../../lib/captcha.mjs";
 import { sendNotification } from "../../lib/notify.mjs";
 import {
-  STORE, LIMITS, BookFullError, makeEntry, addPending, publicEntries,
-  readBook, updateBook, usedChallengeStore, cleanUsedChallenges,
+  STORE, LIMITS, BookFullError, makeEntry, addPending, makeRequest, addRequest,
+  publicEntries, readBook, updateBook, usedChallengeStore, cleanUsedChallenges,
 } from "../../lib/guestbook.mjs";
 
 const headers = { "content-type": "application/json", "cache-control": "no-store" };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
-const MAX_BODY = 8_000; // bytes; a 280-character message plus the CAPTCHA payload fits easily
+const MAX_BODY = 8_000; // bytes; the longest request plus the CAPTCHA payload fits easily
 
 export default async (req, context) => {
-  if (!guestbookEnabled()) return json({ enabled: false });
+  const url = new URL(req.url);
+  const isRequest = url.pathname === "/api/request";
+  if (!isRequest && !guestbookEnabled()) return json({ enabled: false });
 
   const secret = env("ALTCHA_SECRET");
   const store = getStore({ name: STORE, consistency: "strong" });
-  const url = new URL(req.url);
 
   try {
     if (req.method === "GET") {
@@ -37,10 +41,11 @@ export default async (req, context) => {
         if (!secret) return json({ error: "unavailable" }, 503);
         return json(await newChallenge(secret));
       }
+      if (isRequest) return json({ error: "not_found" }, 404);
       return json({ enabled: true, entries: publicEntries(await readBook(store)) });
     }
 
-    // POST: a reader leaves a message
+    // POST
     const raw = await req.text();
     if (raw.length > MAX_BODY) return json({ error: "too_long" }, 413);
     let body;
@@ -49,7 +54,10 @@ export default async (req, context) => {
     // Honeypot filled in: answer as if all went well, store nothing.
     if (body.website) return json({ ok: true });
 
-    const made = makeEntry({ name: body.name, message: body.message, country: context.geo?.country?.code });
+    // Check the content first, so a typo doesn't use up the reader's CAPTCHA.
+    const made = isRequest
+      ? makeRequest({ about: body.about, message: body.message, email: body.email })
+      : makeEntry({ name: body.name, message: body.message, country: context.geo?.country?.code });
     if (!made.ok) return json({ error: made.error }, 400);
 
     if (!secret || !(await checkSolution(body.altcha, secret, usedChallengeStore(store)))) {
@@ -57,7 +65,7 @@ export default async (req, context) => {
     }
 
     try {
-      await updateBook(store, (book) => addPending(book, made.entry));
+      await updateBook(store, (book) => (isRequest ? addRequest(book, made.request) : addPending(book, made.entry)));
     } catch (err) {
       if (err instanceof BookFullError) return json({ error: "busy" }, 503);
       throw err;
@@ -66,7 +74,10 @@ export default async (req, context) => {
     const portalUrl = new URL("/admin/", url.origin).href; // same site the reader used (live or preview)
     // Email and tidy-up run after the reply, so the reader isn't kept waiting.
     const after = Promise.allSettled([
-      sendNotification({ apiKey: env("BREVO_API_KEY"), from: env("MAIL_FROM"), to: env("ADMIN_EMAIL"), portalUrl }),
+      sendNotification({
+        apiKey: env("BREVO_API_KEY"), from: env("MAIL_FROM"), to: env("ADMIN_EMAIL"),
+        portalUrl, kind: isRequest ? "request" : "note",
+      }),
       cleanUsedChallenges(store),
     ]);
     if (context.waitUntil) context.waitUntil(after); else await after;
@@ -78,4 +89,4 @@ export default async (req, context) => {
   }
 };
 
-export const config = { path: "/api/guestbook", method: ["GET", "POST"] };
+export const config = { path: ["/api/guestbook", "/api/request"], method: ["GET", "POST"] };
