@@ -47,6 +47,21 @@
   }
   form.addEventListener("input", function () { errorEl.hidden = true; });
 
+  // Success: a toast at the bottom of the screen (visible wherever the page is
+  // scrolled), and a cleared form ready for another message.
+  var toast = document.getElementById("toast");
+  var toastTimer;
+  function hideToast() { toast.hidden = true; }
+  function showToast() {
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 8000);
+  }
+  document.getElementById("toast-close").addEventListener("click", function () {
+    clearTimeout(toastTimer);
+    hideToast();
+  });
+
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     errorEl.hidden = true;
@@ -73,8 +88,11 @@
       .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
       .then(function (r) {
         if (r.ok && r.data.ok) {
-          form.hidden = true;
-          document.getElementById("thanks").hidden = false;
+          form.reset();
+          if (widget.reset) widget.reset();
+          sendBtn.disabled = false;
+          sendBtn.textContent = "Send";
+          showToast();
           return;
         }
         var why = r.data && r.data.error;
