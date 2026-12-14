@@ -73,15 +73,17 @@ export default async (req, context) => {
     }
 
     const portalUrl = new URL("/admin/", url.origin).href; // same site the reader used (live or preview)
-    // Email and tidy-up run after the reply, so the reader isn't kept waiting.
-    const after = Promise.allSettled([
+    // Email and tidy-up finish BEFORE the reply. (Sending after the reply with
+    // context.waitUntil didn't deliver on the preview, 2026-12-14; the admin
+    // function, which awaits, did. The reader waits ~0.5 s longer.)
+    // Neither can fail the reader's post: the note is already saved.
+    await Promise.allSettled([
       sendNotification({
         apiKey: env("BREVO_API_KEY"), from: env("MAIL_FROM"), to: env("ADMIN_EMAIL"),
         portalUrl, kind: isRequest ? "request" : "note",
       }),
       cleanUsedChallenges(store),
     ]);
-    if (context.waitUntil) context.waitUntil(after); else await after;
 
     return json({ ok: true, maxLength: LIMITS.message });
   } catch (err) {

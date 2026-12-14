@@ -42,3 +42,4 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-12-14 | Optional confirmation email to readers when their privacy-page message is dealt with; fixed text only; request kept if sending fails | Clare's request; fixed text avoids our domain relaying spam | |
 | 2026-12-14 | Optional email on guestbook notes: one fixed-text email on approval, address then dropped | Clare's request | |
 | 2026-12-14 | Email sending logs one line per email (sent / missing setting / Brevo's refusal reason) | Notifications didn't arrive on the preview; cause invisible | |
+| 2026-12-14 | Admin notification email now sent before the reply (not via waitUntil) | 'Waiting' emails never arrived while admin-sent emails did | |
