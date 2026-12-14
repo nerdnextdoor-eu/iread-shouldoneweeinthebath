@@ -240,3 +240,29 @@ test("resolve: if the email fails, the request is kept; no email address means u
   assert.equal((await callAdmin("POST", "resolve", { body: { id: noMail.id } })).status, 403, "admins only");
   await callAdmin("POST", "delete", { token, body: { id: noMail.id } });
 });
+
+test("approving a note with an email sends the writer a fixed-text email, then forgets the address", async () => {
+  const token = await adminToken();
+  const posted = await callGuestbook("POST", { body: {
+    name: "Wendy", message: "Visit http://spam.example now", email: "wendy@example.org", altcha: await solvedPayload(),
+  } });
+  assert.equal(posted.status, 200, JSON.stringify(posted.body));
+  const { body } = await callAdmin("GET", "entries", { token });
+  const note = body.pending.find((e) => e.email === "wendy@example.org");
+  assert.ok(note);
+  const before = emails.length;
+  const res = await callAdmin("POST", "approve", { token, body: { id: note.id } });
+  assert.equal(res.body.emailed, true);
+  assert.equal(emails.length, before + 1);
+  assert.equal(emails.at(-1).to[0].email, "wendy@example.org");
+  assert.doesNotMatch(JSON.stringify(emails.at(-1)), /spam|Wendy/);
+  assert.doesNotMatch(JSON.stringify(res.body), /wendy@example\.org/);
+  assert.doesNotMatch(JSON.stringify((await callGuestbook("GET")).body), /@/);
+  // approving without an email: no email, emailed null
+  const plain = await callGuestbook("POST", { body: { message: "no email", altcha: await solvedPayload() } });
+  assert.equal(plain.status, 200);
+  const p2 = (await callAdmin("GET", "entries", { token })).body.pending.find((e) => e.message === "no email");
+  const r2 = await callAdmin("POST", "approve", { token, body: { id: p2.id } });
+  assert.equal(r2.body.emailed, null);
+  for (const id of [note.id, p2.id]) await callAdmin("POST", "delete", { token, body: { id } });
+});

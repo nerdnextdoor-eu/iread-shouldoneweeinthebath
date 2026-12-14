@@ -63,6 +63,17 @@ test("new messages are refused when too many are waiting", () => {
   assert.throws(() => addPending(book, makeEntry({ message: "one more" }).entry), BookFullError);
 });
 
+test("a note's email is optional, checked, and dropped on approval", () => {
+  assert.equal(makeEntry({ message: "hi", email: "nope" }).error, "email");
+  assert.equal("email" in makeEntry({ message: "hi" }).entry, false);
+  let book = addPending(emptyBook(), makeEntry({ message: "hi", email: "w@x.org" }, { id: "e" }).entry);
+  assert.equal(book.pending[0].email, "w@x.org");
+  book = approve(book, "e");
+  assert.equal("email" in book.approved[0], false);
+  assert.doesNotMatch(JSON.stringify(book), /w@x\.org/);
+  assert.doesNotMatch(JSON.stringify(publicEntries(book)), /@/);
+});
+
 // ---------- contact / removal requests ----------
 
 test("requests: message needed, email optional but must look like one", () => {

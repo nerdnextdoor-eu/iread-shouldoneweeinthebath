@@ -73,6 +73,9 @@
       card.appendChild(line("meta", (entry.name || "No name") + " · " + country(entry.country) + " · " + when(entry.at)));
     }
     card.appendChild(line("text", entry.message));
+    if (kind === "pending" && entry.email) {
+      card.appendChild(line("reply", "The writer will get an email when you approve it."));
+    }
     if (kind === "request") {
       card.appendChild(line("reply", entry.email ? "Reply to: " + entry.email : "No email given (no reply wanted)"));
     }
@@ -83,7 +86,13 @@
       var ok = document.createElement("button");
       ok.className = "approve";
       ok.textContent = "Approve";
-      ok.addEventListener("click", function () { act("approve", entry.id, "Approved: it's on the page now."); });
+      ok.addEventListener("click", function () {
+        act("approve", entry.id, function (data) {
+          if (data.emailed === true) return "Approved: it's on the page, and the writer has been emailed.";
+          if (data.emailed === false) return "Approved: it's on the page. The email to the writer couldn't be sent.";
+          return "Approved: it's on the page now.";
+        });
+      });
       actions.appendChild(ok);
     }
     // Buttons that delete or email ask once more ("Sure? …"), so a slip of the thumb can't.
@@ -145,7 +154,10 @@
   function act(action, id, done) {
     document.querySelectorAll("#app button").forEach(function (b) { b.disabled = true; });
     api(action, { id: id })
-      .then(function (data) { renderBook(data); status(done); })
+      .then(function (data) {
+        renderBook(data);
+        status(typeof done === "function" ? done(data) : done, data.emailed === false);
+      })
       .catch(function (err) {
         if (err && err.message === "email_failed") {
           status("The confirmation email couldn't be sent. The message is still here; please try again later.", true);

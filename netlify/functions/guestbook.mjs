@@ -3,7 +3,8 @@
 // /api/guestbook (only when the Netlify setting GUESTBOOK_ENABLED is "true")
 //   GET               { enabled, entries }  approved notes, newest first
 //   GET ?challenge=1  a fresh ALTCHA challenge for the form
-//   POST              JSON { name?, message, altcha, website }
+//   POST              JSON { name?, message, email?, altcha, website }
+//                     email: optional, so the writer hears when the note is approved.
 //                     "website" is the honeypot: people never see it, simple bots fill it in.
 //   A new note is stored as "pending" and the admin gets an email. Nothing is shown on
 //   the page until the admin approves it in /admin/.
@@ -57,7 +58,7 @@ export default async (req, context) => {
     // Check the content first, so a typo doesn't use up the reader's CAPTCHA.
     const made = isRequest
       ? makeRequest({ about: body.about, message: body.message, email: body.email })
-      : makeEntry({ name: body.name, message: body.message, country: context.geo?.country?.code });
+      : makeEntry({ name: body.name, message: body.message, email: body.email, country: context.geo?.country?.code });
     if (!made.ok) return json({ error: made.error }, 400);
 
     if (!secret || !(await checkSolution(body.altcha, secret, usedChallengeStore(store)))) {

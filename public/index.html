@@ -124,7 +124,7 @@
   .gb-by { font-family: var(--font-type); font-size: 14px; color: var(--ink-soft); margin: 6px 0 0; }
   .gb-first { font-family: var(--font-type); font-size: var(--size-caption); color: var(--ink-soft); margin: 0 0 24px; }
   .gb-form label { display: block; font-family: var(--font-type); font-size: var(--size-caption); color: var(--ink-soft); margin: 0 0 6px; }
-  .gb-form input[type="text"], .gb-form textarea {
+  .gb-form input[type="text"], .gb-form input[type="email"], .gb-form textarea {
     display: block; width: 100%;
     font-family: var(--font-hand); font-size: var(--size-poem); color: var(--ink);
     background: #F7F3EA; border: 1.5px solid #CFC6B4; border-radius: 6px;
@@ -235,6 +235,8 @@
       <label for="gb-message">Your note</label>
       <textarea id="gb-message" name="message" maxlength="280" required></textarea>
       <p class="gb-left" id="gb-left" aria-live="polite">280 characters left</p>
+      <label for="gb-email">Your email, only if you'd like to hear when it's approved (optional, never shown)</label>
+      <input type="email" id="gb-email" name="email" maxlength="254" autocomplete="email">
       <div class="gb-hp" aria-hidden="true">
         <label for="gb-website">Leave this empty</label>
         <input type="text" id="gb-website" name="website" tabindex="-1" autocomplete="off">
@@ -244,7 +246,7 @@
       <p class="gb-error" id="gb-error" role="alert" hidden></p>
     </form>
 
-    <p class="gb-privacy">Notes are read before they appear here. We keep your name (if you give one), your note, the date and your country, worked out from your connection. No email address, no IP address, no cookies. <a href="/privacy/">Privacy, and how to have your note removed</a>.</p>
+    <p class="gb-privacy">Notes are read before they appear here. We keep your name (if you give one), your note, the date and your country, worked out from your connection. Your email address, if you give one, is only used to tell you your note is approved, then deleted. No IP address, no cookies. <a href="/privacy/">Privacy, and how to have your note removed</a>.</p>
   </section>
 </main>
 <footer class="site-foot"><a href="/privacy/">Privacy</a></footer>
@@ -454,6 +456,8 @@
       var text = message.value.trim();
       if (!text) { fail("Please write a note first."); message.focus(); return; }
       if (chars(text) > MAX) { fail("That's a little long: " + MAX + " characters at most."); return; }
+      var email = document.getElementById("gb-email").value.trim();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fail("That email address doesn't look right. You can also leave it empty."); return; }
       sendBtn.disabled = true;
       sendBtn.textContent = "Sending…";
 
@@ -465,6 +469,7 @@
             body: JSON.stringify({
               name: document.getElementById("gb-name").value,
               message: text,
+              email: email,
               website: document.getElementById("gb-website").value,
               altcha: altcha,
             }),
@@ -487,6 +492,8 @@
             fail("Sorry, that didn't go through. Please press Send again.");
           } else if (why === "busy") {
             fail("Lots of notes are waiting to be read. Please try again in a few days.");
+          } else if (why === "email") {
+            fail("That email address doesn't look right. You can also leave it empty.");
           } else if (why === "empty" || why === "too_long") {
             fail("Please write a note of up to " + MAX + " characters.");
           } else {

@@ -4,7 +4,9 @@
 //                                client ID, API identifier). None of it is secret.
 // Everything below needs a valid Auth0 access token of the admin (see lib/auth.mjs):
 // GET  /api/admin/entries        { enabled, pending, approved, requests }
-// POST /api/admin/approve        { id }
+// POST /api/admin/approve        { id }   if the writer left an email address, they get a
+//                                         fixed-text email; the address is then dropped.
+//                                         Reply includes emailed: true/false/null.
 // POST /api/admin/delete         { id }   a note or a request (deleting a request
 //                                         also deletes any email address in it)
 // POST /api/admin/resolve        { id }   a request: email the reader a fixed-text
@@ -19,7 +21,7 @@ import { env, guestbookEnabled } from "../../lib/env.mjs";
 import { requireAdmin, NotAllowed } from "../../lib/auth.mjs";
 import { STORE, readBook, updateBook, approve, remove } from "../../lib/guestbook.mjs";
 import { readCounts, resetCounts } from "../../lib/tally.mjs";
-import { sendConfirmation } from "../../lib/notify.mjs";
+import { sendConfirmation, sendApproved } from "../../lib/notify.mjs";
 
 const headers = { "content-type": "application/json", "cache-control": "no-store" };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
@@ -69,10 +71,21 @@ export default async (req, context) => {
       const body = await readJson(req);
       if (!body) return json({ error: "bad_request" }, 400);
 
-      if (action === "approve" || action === "delete") {
+      if (action === "approve") {
         if (typeof body.id !== "string") return json({ error: "bad_request" }, 400);
-        const change = action === "approve" ? approve : remove;
-        const { pending, approved, requests } = await updateBook(book(), (b) => change(b, body.id));
+        const email = (await readBook(book())).pending.find((e) => e.id === body.id)?.email;
+        const { pending, approved, requests } = await updateBook(book(), (b) => approve(b, body.id));
+        let emailed = null;
+        if (email && approved.some((e) => e.id === body.id)) {
+          emailed = await sendApproved({
+            apiKey: env("BREVO_API_KEY"), from: env("MAIL_FROM"), to: email, siteUrl: new URL("/", req.url).href,
+          });
+        }
+        return json({ pending, approved, requests, emailed });
+      }
+      if (action === "delete") {
+        if (typeof body.id !== "string") return json({ error: "bad_request" }, 400);
+        const { pending, approved, requests } = await updateBook(book(), (b) => remove(b, body.id));
         return json({ pending, approved, requests });
       }
       if (action === "resolve") {

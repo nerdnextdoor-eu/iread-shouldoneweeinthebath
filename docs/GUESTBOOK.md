@@ -7,6 +7,8 @@ section stays hidden and the poem and counter work as before.
 ## How it works
 
 1. A reader writes a note (first name optional, up to 280 characters) under the counter.
+   Optionally they leave an email address to hear when the note is approved; it is never shown,
+   and it's dropped on approval (after one fixed-text email) or on deletion.
 2. While they type, their browser solves a small puzzle (ALTCHA, self-hosted
    proof-of-work CAPTCHA, no cookies, no tracking). The function checks the answer.
    A hidden "honeypot" field catches simple bots.
@@ -147,6 +149,14 @@ live site once it's merged unless deleted, and **resetting the counter on a prev
 resets the real counter**.
 
 ## If an email doesn't arrive
+
+- Netlify: **Logs → Functions → guestbook** (or admin). Every email writes one line starting
+  `guestbook email:`: "sent … (Brevo 201)", "not sent, missing …" (a Netlify setting is
+  missing) or "Brevo refused … (status) code: message" with Brevo's own reason.
+- Brevo **Settings → Security → Authorized IPs**: Brevo can block API calls from unknown IP
+  addresses even with a valid key. Netlify's servers don't have fixed addresses, so either let
+  Brevo authorize new IPs automatically or deactivate blocking for the API. The key is stored
+  as a Netlify secret and restricted to transactional email.
 
 - Auth0 (login codes): **Monitoring → Logs**, filter on **Failed Sending Notification**; the
   log names the cause (e.g. 535 = wrong SMTP login or key).
