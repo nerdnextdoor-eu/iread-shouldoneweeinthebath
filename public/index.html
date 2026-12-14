@@ -106,6 +106,72 @@
   }
   .countries { margin-top: 20px; line-height: 1.7; }
   .countries p { margin: 0; }
+
+  /* ---- Guestbook (only shown when switched on in Netlify) ---- */
+  .guestbook { padding: 0 0 72px; }
+  .guestbook[hidden] { display: none; }
+  .gb-title {
+    font-family: var(--font-hand);
+    font-size: var(--size-title);
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    margin: 0 0 20px;
+  }
+  .gb-entries { margin: 0 0 40px; }
+  .gb-entry { margin: 0 0 26px; }
+  .gb-message { font-size: var(--size-poem); line-height: 1.5; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .gb-by { font-family: var(--font-type); font-size: 14px; color: var(--ink-soft); margin: 6px 0 0; }
+  .gb-first { font-family: var(--font-type); font-size: var(--size-caption); color: var(--ink-soft); margin: 0 0 24px; }
+  .gb-form label { display: block; font-family: var(--font-type); font-size: var(--size-caption); color: var(--ink-soft); margin: 0 0 6px; }
+  .gb-form input[type="text"], .gb-form input[type="email"], .gb-form textarea {
+    display: block; width: 100%;
+    font-family: var(--font-hand); font-size: var(--size-poem); color: var(--ink);
+    background: #F7F3EA; border: 1.5px solid #CFC6B4; border-radius: 6px;
+    padding: 8px 10px; margin: 0 0 18px;
+  }
+  .gb-form textarea { min-height: 7.5em; resize: vertical; margin-bottom: 4px; line-height: 1.5; }
+  .gb-form input:focus, .gb-form textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .gb-left { font-family: var(--font-type); font-size: 13px; color: var(--ink-soft); text-align: right; margin: 0 0 18px; }
+  /* Honeypot: invisible to people, tempting to bots (not display:none, which bots skip). */
+  .gb-hp { position: absolute; overflow: hidden; clip: rect(0 0 0 0); height: 1px; width: 1px; margin: -1px; padding: 0; border: 0; }
+  altcha-widget {
+    display: block; margin: 0 0 18px;
+    --altcha-color-base: #F7F3EA;
+    --altcha-color-base-content: var(--ink);
+    --altcha-color-primary: var(--ink);
+    --altcha-border-color: #CFC6B4;
+    --altcha-border-radius: 6px;
+    --altcha-max-width: 100%;
+  }
+  .gb-send {
+    font-family: var(--font-type); font-size: 16px;
+    background: var(--ink); color: var(--paper);
+    border: 0; border-radius: 6px; padding: 10px 22px; min-height: 44px; cursor: pointer;
+  }
+  .gb-send:disabled { opacity: .5; cursor: wait; }
+  .gb-error { font-family: var(--font-type); font-size: 14px; color: #9A3B2E; margin: 12px 0 0; }
+  /* Confirmation toast: fixed at the bottom, reversed colours, so it stands out. */
+  .gb-toast {
+    position: fixed; left: 50%; bottom: 20px; z-index: 10;
+    width: min(26rem, calc(100% - 32px));
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--ink); color: var(--paper);
+    border-radius: 10px; padding: 14px 14px 14px 18px;
+    box-shadow: 0 6px 24px rgba(43, 40, 37, .28);
+    font-family: var(--font-type); font-size: 15px; line-height: 1.45;
+    transform: translate(-50%, 0); opacity: 1;
+    transition: transform .25s ease-out, opacity .25s ease-out;
+  }
+  .gb-toast[hidden] { display: flex; visibility: hidden; transform: translate(-50%, 24px); opacity: 0; }
+  .gb-toast .tick { font-size: 20px; line-height: 1; }
+  .gb-toast p { margin: 0; flex: 1; }
+  .gb-toast button { background: transparent; color: var(--paper); border: 0; padding: 0 4px; font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
+  @media (prefers-reduced-motion: reduce) { .gb-toast { transition: none; } }
+  .gb-privacy a { color: var(--ink-soft); }
+  .site-foot { text-align: center; padding: 0 0 40px; font-family: var(--font-type); font-size: 13px; }
+  .site-foot a { color: var(--ink-soft); }
+  .gb-privacy { font-family: var(--font-type); font-size: 13px; line-height: 1.5; color: var(--ink-soft); margin: 22px 0 0; }
 </style>
 </head>
 <body>
@@ -156,7 +222,39 @@
     <p class="caption">readers who like to wee in the bath</p>
     <div class="caption countries" id="countries" hidden></div>
   </section>
+
+  <!-- Guestbook: hidden unless switched on (GUESTBOOK_ENABLED in Netlify) and working. -->
+  <section class="guestbook" id="guestbook" hidden aria-labelledby="gb-title">
+    <h2 class="gb-title" id="gb-title">Notes from readers</h2>
+    <div class="gb-entries" id="gb-entries"></div>
+
+    <form class="gb-form" id="gb-form" novalidate>
+      <h3 class="gb-title">Leave a note</h3>
+      <label for="gb-name">Your first name or a nickname (optional)</label>
+      <input type="text" id="gb-name" name="name" maxlength="40" autocomplete="given-name">
+      <label for="gb-message">Your note</label>
+      <textarea id="gb-message" name="message" maxlength="280" required></textarea>
+      <p class="gb-left" id="gb-left" aria-live="polite">280 characters left</p>
+      <label for="gb-email">Your email, only if you'd like to hear when it's approved (optional, never shown)</label>
+      <input type="email" id="gb-email" name="email" maxlength="254" autocomplete="email">
+      <div class="gb-hp" aria-hidden="true">
+        <label for="gb-website">Leave this empty</label>
+        <input type="text" id="gb-website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <div id="gb-captcha"></div>
+      <button class="gb-send" type="submit" id="gb-send">Send</button>
+      <p class="gb-error" id="gb-error" role="alert" hidden></p>
+    </form>
+
+    <p class="gb-privacy">Notes are read before they appear here. We keep your name (if you give one), your note, the date and your country, worked out from your connection. Your email address, if you give one, is only used to tell you your note is approved, then deleted. No IP address, no cookies. <a href="/privacy/">Privacy, and how to have your note removed</a>.</p>
+  </section>
 </main>
+<footer class="site-foot"><a href="/privacy/">Privacy</a></footer>
+<div class="gb-toast" id="gb-toast" role="status" aria-live="polite" hidden>
+  <span class="tick" aria-hidden="true">✓</span>
+  <p>Thank you! Your note will appear here once it's been approved.</p>
+  <button type="button" id="gb-toast-close" aria-label="Close">×</button>
+</div>
 
 <script>
   // The number shown is how many times the page was opened from the book's
@@ -225,6 +323,198 @@
       fetch(api + "&e=human", { method: "POST", keepalive: true }).catch(function () {});
     }
     window.addEventListener("scroll", onScroll, { passive: true });
+  })();
+</script>
+
+<script>
+  // Guestbook. Separate from the counter: if anything here fails, the section
+  // simply stays hidden. Notes are shown with textContent, never as HTML.
+  // The CAPTCHA (ALTCHA, self-hosted in /vendor) is only loaded when the
+  // guestbook is switched on, and starts its puzzle when the reader starts typing.
+  (function () {
+    var section = document.getElementById("guestbook");
+    var form = document.getElementById("gb-form");
+    var errorEl = document.getElementById("gb-error");
+    var sendBtn = document.getElementById("gb-send");
+    var message = document.getElementById("gb-message");
+    var MAX = 280;
+    var SHORT = { GB: "the UK", US: "the US", AE: "the UAE" };
+    var THE = ["NL", "PH", "BS", "GM", "DO", "CF", "CZ", "MV", "KY", "VG", "VI",
+               "CK", "FK", "FO", "MH", "SB", "TC", "KM", "SC", "VA", "CD", "CG", "SY"];
+    var names = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(["en-GB"], { type: "region" }) : null;
+
+    function countryName(code) {
+      if (!code || code === "XX") return "";
+      if (SHORT[code]) return SHORT[code];
+      var n = (names && names.of(code)) || code;
+      return THE.indexOf(code) >= 0 ? "the " + n : n;
+    }
+    function monthName(ym) {
+      var d = new Date(ym + "-01T12:00:00Z");
+      return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+    }
+    function chars(s) { return Array.from(s).length; }
+
+    function showEntries(entries) {
+      var box = document.getElementById("gb-entries");
+      box.textContent = "";
+      if (!entries.length) {
+        var first = document.createElement("p");
+        first.className = "gb-first";
+        first.textContent = "No notes yet. Be the first!";
+        box.appendChild(first);
+        return;
+      }
+      entries.forEach(function (e) {
+        var item = document.createElement("article");
+        item.className = "gb-entry";
+        var text = document.createElement("p");
+        text.className = "gb-message";
+        text.textContent = e.message;
+        var by = document.createElement("p");
+        by.className = "gb-by";
+        by.textContent = "— " + [e.name, countryName(e.country)].filter(Boolean).join(", ") +
+          (e.name || countryName(e.country) ? " · " : "") + monthName(e.month);
+        item.appendChild(text);
+        item.appendChild(by);
+        box.appendChild(item);
+      });
+    }
+
+    var widget = null;
+    function loadCaptcha() {
+      var s = document.createElement("script");
+      s.type = "module";
+      s.src = "/vendor/altcha-3.9.0.min.js";
+      document.head.appendChild(s);
+      widget = document.createElement("altcha-widget");
+      widget.setAttribute("challenge", "/api/guestbook?challenge=1");
+      widget.setAttribute("name", "altcha");
+      widget.setAttribute("auto", "onfocus");
+      widget.setAttribute("language", "en");
+      widget.setAttribute("configuration", JSON.stringify({
+        humanInteractionSignature: false, hideLogo: true, hideFooter: true,
+      }));
+      document.getElementById("gb-captcha").appendChild(widget);
+    }
+
+    // The widget puts its answer in a hidden input named "altcha". If the reader
+    // pressed Send before the puzzle finished, start or wait for it.
+    function captchaAnswer() {
+      var field = form.querySelector('input[name="altcha"]');
+      if (field && field.value) return Promise.resolve(field.value);
+      return new Promise(function (resolve, reject) {
+        var timer = setTimeout(function () { reject(new Error("captcha timeout")); }, 60000);
+        function onState(ev) {
+          var state = ev.detail && ev.detail.state;
+          if (state === "verified") {
+            clearTimeout(timer);
+            widget.removeEventListener("statechange", onState);
+            var f = form.querySelector('input[name="altcha"]');
+            resolve((ev.detail && ev.detail.payload) || (f && f.value));
+          } else if (state === "error" || state === "expired") {
+            clearTimeout(timer);
+            widget.removeEventListener("statechange", onState);
+            reject(new Error("captcha " + state));
+          }
+        }
+        widget.addEventListener("statechange", onState);
+        if (widget.getState && widget.getState() !== "verifying" && widget.verify) widget.verify();
+      });
+    }
+
+    function fail(text) {
+      errorEl.textContent = text;
+      errorEl.hidden = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send";
+    }
+
+    // Success: a toast at the bottom of the screen, and a cleared form.
+    var toast = document.getElementById("gb-toast");
+    var toastTimer;
+    function hideToast() { toast.hidden = true; }
+    function showToast() {
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 8000);
+    }
+    document.getElementById("gb-toast-close").addEventListener("click", function () {
+      clearTimeout(toastTimer);
+      hideToast();
+    });
+
+    message.addEventListener("input", function () {
+      errorEl.hidden = true;
+      var left = MAX - chars(message.value);
+      document.getElementById("gb-left").textContent = left >= 0 ? left + " characters left" : -left + " too many";
+    });
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      errorEl.hidden = true;
+      var text = message.value.trim();
+      if (!text) { fail("Please write a note first."); message.focus(); return; }
+      if (chars(text) > MAX) { fail("That's a little long: " + MAX + " characters at most."); return; }
+      var email = document.getElementById("gb-email").value.trim();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fail("That email address doesn't look right. You can also leave it empty."); return; }
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Sending…";
+
+      captchaAnswer()
+        .then(function (altcha) {
+          return fetch("/api/guestbook", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              name: document.getElementById("gb-name").value,
+              message: text,
+              email: email,
+              website: document.getElementById("gb-website").value,
+              altcha: altcha,
+            }),
+          });
+        })
+        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+        .then(function (r) {
+          if (r.ok && r.data.ok) {
+            form.reset();
+            if (widget && widget.reset) widget.reset();
+            document.getElementById("gb-left").textContent = MAX + " characters left";
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send";
+            showToast();
+            return;
+          }
+          var why = r.data && r.data.error;
+          if (why === "captcha") {
+            if (widget && widget.reset) widget.reset();
+            fail("Sorry, that didn't go through. Please press Send again.");
+          } else if (why === "busy") {
+            fail("Lots of notes are waiting to be read. Please try again in a few days.");
+          } else if (why === "email") {
+            fail("That email address doesn't look right. You can also leave it empty.");
+          } else if (why === "empty" || why === "too_long") {
+            fail("Please write a note of up to " + MAX + " characters.");
+          } else {
+            fail("Sorry, something went wrong. Please try again later.");
+          }
+        })
+        .catch(function () {
+          if (widget && widget.reset) widget.reset();
+          fail("Sorry, something went wrong. Please try again.");
+        });
+    });
+
+    fetch("/api/guestbook")
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        if (!data.enabled || !Array.isArray(data.entries)) return; // switched off: stays hidden
+        showEntries(data.entries);
+        loadCaptcha();
+        section.hidden = false;
+      })
+      .catch(function () { /* guestbook stays hidden; poem and counter are unaffected */ });
   })();
 </script>
 </body>

@@ -7,6 +7,8 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.6"
+    "@netlify/blobs": "^11.1.6",
+    "altcha-lib": "^2.10.0",
+    "jose": "^6.3.1"
   }
 }

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Should One Wee In The Bath?</title>
+<meta name="description" content="What this page stores about readers, and how to ask for a note to be removed.">
+<style>
+  :root {
+    --paper: #EFE9DB;
+    --ink: #2B2825;
+    --ink-soft: #5E574E;
+    --line: #CFC6B4;
+    --field: #F7F3EA;
+    --font-type: "Special Elite", "Courier New", Courier, monospace;
+    --font-hand: "Architects Daughter", "Comic Sans MS", cursive;
+  }
+  @font-face { font-family: "Special Elite"; src: url("/fonts/special-elite-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Architects Daughter"; src: url("/fonts/architects-daughter-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+  * { box-sizing: border-box; }
+  html, body { background: var(--paper); }
+  body { margin: 0; color: var(--ink); font-family: var(--font-type); font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  main { max-width: 36rem; margin: 0 auto; padding: 32px 22px 72px; }
+  a { color: var(--ink); }
+  .back { font-size: 14px; color: var(--ink-soft); }
+  h1 { font-family: var(--font-hand); font-weight: 400; font-size: 30px; text-decoration: underline; text-underline-offset: 5px; margin: 20px 0 8px; }
+  h2 { font-family: var(--font-hand); font-weight: 400; font-size: 22px; margin: 32px 0 6px; }
+  p, ul { margin: 0 0 12px; }
+  ul { padding-left: 1.2em; }
+  li { margin: 0 0 6px; }
+  .small { font-size: 13px; color: var(--ink-soft); }
+  .form { margin-top: 12px; }
+  label { display: block; font-size: 15px; color: var(--ink-soft); margin: 0 0 6px; }
+  input[type="text"], input[type="email"], textarea {
+    display: block; width: 100%; font-family: var(--font-hand); font-size: 17px; color: var(--ink);
+    background: var(--field); border: 1.5px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 16px;
+  }
+  textarea { min-height: 7em; resize: vertical; line-height: 1.5; }
+  input:focus, textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .hp { position: absolute; overflow: hidden; clip: rect(0 0 0 0); height: 1px; width: 1px; margin: -1px; padding: 0; border: 0; }
+  altcha-widget {
+    display: block; margin: 0 0 16px;
+    --altcha-color-base: var(--field); --altcha-color-base-content: var(--ink); --altcha-color-primary: var(--ink);
+    --altcha-border-color: var(--line); --altcha-border-radius: 6px; --altcha-max-width: 100%;
+  }
+  button { font-family: var(--font-type); font-size: 16px; background: var(--ink); color: var(--paper); border: 0; border-radius: 6px; padding: 10px 22px; min-height: 44px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .error { color: #9A3B2E; font-size: 14px; margin: 12px 0 0; }
+  /* Confirmation toast: fixed at the bottom, ink on paper reversed, so it stands out. */
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; z-index: 10;
+    width: min(26rem, calc(100% - 32px));
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--ink); color: var(--paper);
+    border-radius: 10px; padding: 14px 14px 14px 18px;
+    box-shadow: 0 6px 24px rgba(43, 40, 37, .28);
+    font-size: 15px; line-height: 1.45;
+    transform: translate(-50%, 0); opacity: 1;
+    transition: transform .25s ease-out, opacity .25s ease-out;
+  }
+  .toast[hidden] { display: flex; visibility: hidden; transform: translate(-50%, 24px); opacity: 0; }
+  .toast .tick { font-size: 20px; line-height: 1; }
+  .toast p { margin: 0; flex: 1; }
+  .toast button { background: transparent; color: var(--paper); padding: 0 4px; min-height: 0; font-size: 20px; line-height: 1; }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Back to the poem</a>
+  <h1>Privacy</h1>
+  <p class="small">Last updated 14 December 2026</p>
+
+  <h2>Who is responsible</h2>
+  <p>This page belongs to Caroline, the author of <em>Should One Wee In The Bath?</em> She decides what happens with the information below. The page was built, and is looked after, by Nerd Next Door (nerdnextdoor.nl). To reach Caroline about anything on this page, use the form at the bottom.</p>
+
+  <h2>The reader counter</h2>
+  <p>When the page opens, it adds one to a count of readers, per country. Only the totals are kept. We don't store your IP address or anything that identifies you, and nothing is saved on your phone or computer. (Like any web host, Netlify uses your IP address to deliver the page to you.)</p>
+
+  <h2>Notes from readers</h2>
+  <p>If you leave a note, we keep:</p>
+  <ul>
+    <li>your first name or nickname, if you give one;</li>
+    <li>your note;</li>
+    <li>the date and time;</li>
+    <li>your country, worked out from your internet connection (not your exact location);</li>
+    <li>your email address, only if you give one: it is never shown, used once to tell you your note is on the page, then deleted (also deleted if your note isn't published).</li>
+  </ul>
+  <p>Why: so Caroline can read your note and, if she approves it, show it on the page with your name, country and month. You choose to send it, and you can ask for it to be removed at any time. Notes are kept until they're removed or the guestbook closes.</p>
+
+  <h2>Messages through the form below</h2>
+  <p>We keep what you write and, only if you give it, your email address, just to deal with your message. If you gave an email address, you get one email to say your message has been dealt with (or a personal reply). Both are then deleted.</p>
+
+  <h2>Where it's kept</h2>
+  <ul>
+    <li><strong>Netlify</strong> hosts this page and stores the counts, notes and messages, on servers in the United States.</li>
+    <li><strong>Brevo</strong> (EU) sends Caroline a short email when something new is waiting (without your note, message or email address), and sends you the one confirmation email if you asked for it.</li>
+    <li><strong>Auth0</strong> (UK) handles Caroline's login to read and approve notes. It holds nothing about readers.</li>
+  </ul>
+
+  <h2>Cookies</h2>
+  <p>This page uses no cookies and no tracking. To stop spam, your browser solves a small puzzle while you write (ALTCHA). It runs on this site, uses no cookies and doesn't contact anyone else.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask what we keep about you, ask for it to be corrected or removed, or object to it being used. Use the form below. You can also complain to your country's data protection authority.</p>
+
+  <h2 id="contact">Contact Caroline or ask for removal</h2>
+  <p>To have a note removed, tell us which one (the name and month shown with it, or its first few words).</p>
+
+  <form class="form" id="form" novalidate>
+    <label for="about">Which note is it about? (optional)</label>
+    <input type="text" id="about" name="about" maxlength="200" placeholder="e.g. Anna, December 2026, “My nan read…”">
+    <label for="message">Your message</label>
+    <textarea id="message" name="message" maxlength="1000" required></textarea>
+    <label for="email">Your email, only if you'd like to hear back (optional)</label>
+    <input type="email" id="email" name="email" maxlength="254" autocomplete="email">
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <div id="captcha"></div>
+    <button type="submit" id="send">Send</button>
+    <p class="error" id="error" role="alert" hidden></p>
+  </form>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span class="tick" aria-hidden="true">✓</span>
+  <p>Thank you, your message has been sent. If you asked for a note to be removed, it will disappear from the page once Caroline has read your message.</p>
+  <button type="button" id="toast-close" aria-label="Close">×</button>
+</div>
+<script src="/privacy/privacy.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Guestbook admin · Should One Wee In The Bath?</title>
+<style>
+  :root {
+    --paper: #EFE9DB;
+    --card: #F7F3EA;
+    --ink: #2B2825;
+    --ink-soft: #5E574E;
+    --line: #CFC6B4;
+    --ok: #3E6B48;
+    --warn: #9A3B2E;
+    --font-type: "Special Elite", "Courier New", Courier, monospace;
+    --font-hand: "Architects Daughter", "Comic Sans MS", cursive;
+    --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @font-face { font-family: "Special Elite"; src: url("/fonts/special-elite-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Architects Daughter"; src: url("/fonts/architects-daughter-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+
+  * { box-sizing: border-box; }
+  html, body { background: var(--paper); }
+  body { margin: 0; color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  main { max-width: 40rem; margin: 0 auto; padding: 24px 20px 64px; }
+  [hidden] { display: none !important; }
+
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 8px; }
+  h1 { font-family: var(--font-type); font-weight: 400; font-size: 24px; margin: 0; }
+  h2 { font-family: var(--font-type); font-weight: 400; font-size: 19px; margin: 36px 0 12px; display: flex; align-items: baseline; gap: 10px; }
+  .badge { font-family: var(--font-ui); font-size: 13px; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 1px 9px; }
+  .who { font-size: 14px; color: var(--ink-soft); }
+  .hint { color: var(--ink-soft); font-size: 14px; margin: 0 0 12px; }
+
+  button { font: inherit; font-family: var(--font-type); font-size: 15px; cursor: pointer; border-radius: 6px; padding: 8px 14px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); min-height: 40px; }
+  button.primary { background: var(--ink); color: var(--paper); }
+  button.approve { border-color: var(--ok); color: var(--ok); }
+  button.danger, button.delete { border-color: var(--warn); color: var(--warn); }
+  button.delete.sure { background: var(--warn); color: #fff; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.link { border: 0; padding: 0; min-height: 0; text-decoration: underline; font-family: var(--font-ui); font-size: 14px; color: var(--ink-soft); }
+
+  .center { text-align: center; padding: 48px 0; }
+  .center p { margin: 0 0 20px; }
+  .center .login-error { margin: 20px 0 0; color: var(--warn); font-size: 14px; overflow-wrap: anywhere; }
+
+  .entry { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 0 0 12px; }
+  .entry .meta { font-size: 13px; color: var(--ink-soft); margin: 0 0 6px; }
+  .entry .text { font-family: var(--font-hand); font-size: 17px; margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .entry .about { font-size: 14px; margin: 0 0 6px; }
+  .entry .reply { font-size: 14px; margin: 0 0 12px; overflow-wrap: anywhere; }
+  .entry .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .empty { color: var(--ink-soft); font-style: italic; margin: 0; }
+
+  .count { font-family: var(--font-type); font-size: 56px; line-height: 1; margin: 0; }
+  .count-caption { font-family: var(--font-type); color: var(--ink-soft); margin: 6px 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .reset { margin-top: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .reset label { display: block; font-size: 14px; margin-bottom: 8px; }
+  .reset code { font-family: var(--font-type); background: var(--paper); padding: 0 4px; }
+  .reset .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .reset input { font: inherit; flex: 1 1 12rem; min-height: 40px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+
+  .status { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 999px; font-size: 14px; max-width: calc(100% - 40px); }
+  .status.error { background: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Guestbook admin</h1>
+    <span class="who" id="who" hidden><span id="who-email"></span> · <button class="link" id="logout">Sign out</button></span>
+  </header>
+
+  <!-- Shown while starting up -->
+  <div class="center" id="loading"><p>Loading…</p></div>
+
+  <!-- Shown when not signed in -->
+  <div class="center" id="login-view" hidden>
+    <p>Sign in with your email address. You'll get a one-time code by email.</p>
+    <button class="primary" id="login">Sign in</button>
+    <p class="login-error" id="login-error" role="alert" hidden></p>
+  </div>
+
+  <!-- Shown when something isn't set up or the account isn't the admin -->
+  <div class="center" id="problem-view" hidden>
+    <p id="problem-text"></p>
+    <button id="problem-logout" hidden>Sign out</button>
+  </div>
+
+  <!-- The portal -->
+  <div id="app" hidden>
+    <p class="hint" id="disabled-note" hidden>The guestbook is switched off on the page right now. You can still manage messages here.</p>
+
+    <h2>Waiting for you <span class="badge" id="pending-count">0</span></h2>
+    <p class="hint">Approve a message to show it on the page. Delete removes it for good.</p>
+    <div id="pending"></div>
+
+    <h2>On the page <span class="badge" id="approved-count">0</span></h2>
+    <p class="hint">The newest 20 are shown, newest first.</p>
+    <div id="approved"></div>
+
+    <h2>Messages via the privacy page <span class="badge" id="requests-count">0</span></h2>
+    <p class="hint">For example, a reader asking for their note to be removed: delete the note above first. Then mark the message done. If the reader left an email address, "Done, email confirmation" sends them a short standard email saying it's been dealt with. Either way, the message and email address are then deleted. To write a personal reply, use your own email first, then choose "Done, no email".</p>
+    <div id="requests"></div>
+
+    <h2>Reader counter</h2>
+    <p class="count" id="readers">–</p>
+    <p class="count-caption">readers from the book's QR code</p>
+    <table><tbody id="count-table"></tbody></table>
+
+    <div class="reset">
+      <label for="reset-input">To set the counter back to 0, type <code>reset_the_counter</code> and press Reset. This can't be undone.</label>
+      <div class="row">
+        <input id="reset-input" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text">
+        <button class="danger" id="reset" disabled>Reset</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="status" id="status" role="status" aria-live="polite" hidden></div>
+
+<script src="/vendor/auth0-spa-js-2.31.0.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

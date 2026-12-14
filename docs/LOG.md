@@ -28,3 +28,19 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-12-13 | `*   *   *   *   *` under the poem; counter moved right below it (no longer a full screen down) | Caroline: counter was "a fair way down" | |
 | 2026-12-13 | Guestbook dropped; no photo of the framed poem | Caroline: "I don't want to complicate it" | |
 | 2026-12-13 | End marker set in the typewriter font, tighter (`* * * * *`) | The handwriting font drew the stars spiky; Caroline may still pick another option | |
+| 2026-12-13 | Guestbook back on as Clare's own project (iteration 3); offered to Caroline once stable; must be removable | Clare: Caroline likely didn't want to burden us | |
+| 2026-12-13 | Posts go to our own function, not Netlify Forms | Forms' 100/month limit auto-upgrades and bills; only reCAPTCHA (Google) can be enforced; no country | |
+| 2026-12-13 | CAPTCHA: ALTCHA (self-hosted proof-of-work, MIT), cost 2000; honeypot field | Privacy-friendly; ~2-3 s solve vs ~6 s at the example's 5000 | |
+| 2026-12-13 | Admin login: Auth0 passwordless email code, one admin, checked by user ID on every request | Clare's choice; no passwords stored by us | |
+| 2026-12-13 | Email via Brevo from `notify.shouldoneweeinthebath.stream`; accounts owned by a Proton alias | EU provider; own subdomain keeps Caroline's domain clean; per-project alias keeps clients separate | |
+| 2026-12-13 | Guestbook built on branch `iteration-3-guestbook`: functions, admin page, tests (13 new), setup guide `docs/GUESTBOOK.md` | | |
+| 2026-12-14 | Privacy page `/privacy/` with contact/removal form (`/api/request`, optional email, deleted with the message); footer link on the page | GDPR Art. 13 asks for the controller's identity and contact details; Clare: no email address on the page | |
+| 2026-12-14 | Admin user: password user for testing, email-code user before handover | Auth0 can't create passwordless users in the dashboard | |
+| 2026-12-14 | Admin login fixed: Auth0 API needed a client grant (User-Delegated Access) for the app; admin page now shows Auth0's error text | Login bounced back without a visible reason | |
+| 2026-12-14 | Auth0 login themed via the no-code editor (colours, Special Elite WOFF with CORS, logo PNG); values in `docs/AUTH0-THEME.md` | Page templates need a custom domain | |
+| 2026-12-14 | Confirmations as toasts (guestbook and privacy forms); forms clear for another message | Clare: the thank-you text was easy to miss | |
+| 2026-12-14 | Optional confirmation email to readers when their privacy-page message is dealt with; fixed text only; request kept if sending fails | Clare's request; fixed text avoids our domain relaying spam | |
+| 2026-12-14 | Optional email on guestbook notes: one fixed-text email on approval, address then dropped | Clare's request | |
+| 2026-12-14 | Email sending logs one line per email (sent / missing setting / Brevo's refusal reason) | Notifications didn't arrive on the preview; cause invisible | |
+| 2026-12-14 | Admin notification email now sent before the reply (not via waitUntil) | Simpler and certain. The 'missing' emails were Proton filing them as mailing-list mail, not a sending fault | |
+| 2026-12-14 | Admin login stays a password user; Caroline gets the Proton inbox and the admin password for testing | Email-code login didn't work on first try; not needed now | |
