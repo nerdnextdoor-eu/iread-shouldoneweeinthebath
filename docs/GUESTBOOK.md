@@ -102,7 +102,9 @@ Brevo says senders on an authenticated domain don't need verifying.
    - *For testing:* **User Management → Users → Create user** on Username-Password-Authentication,
      with the Proton alias and a strong password (password manager). Copy its **user_id**
      (`auth0|…`): this is `ADMIN_USER_ID`. This login doesn't depend on email working.
-   - *Before handover, switch to the email code:* on the passwordless Email connection, turn
+   - *Status 2026-12-14:* staying with the password user for now; a first try at the email code
+     didn't work (not investigated). Caroline gets the Proton inbox and the admin password.
+   - *Later, optionally, switch to the email code:* on the passwordless Email connection, turn
      **Disable Sign Ups** off for a moment, sign in once at `/admin/` with the email code (Auth0
      creates the user on first login), turn **Disable Sign Ups** back on. Copy the new user_id
      (`email|…`) into `ADMIN_USER_ID`, redeploy, delete the password user and switch

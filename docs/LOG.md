@@ -43,3 +43,4 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-12-14 | Optional email on guestbook notes: one fixed-text email on approval, address then dropped | Clare's request | |
 | 2026-12-14 | Email sending logs one line per email (sent / missing setting / Brevo's refusal reason) | Notifications didn't arrive on the preview; cause invisible | |
 | 2026-12-14 | Admin notification email now sent before the reply (not via waitUntil) | Simpler and certain. The 'missing' emails were Proton filing them as mailing-list mail, not a sending fault | |
+| 2026-12-14 | Admin login stays a password user; Caroline gets the Proton inbox and the admin password for testing | Email-code login didn't work on first try; not needed now | |
