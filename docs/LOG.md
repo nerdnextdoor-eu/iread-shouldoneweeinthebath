@@ -38,3 +38,5 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-12-14 | Admin user: password user for testing, email-code user before handover | Auth0 can't create passwordless users in the dashboard | |
 | 2026-12-14 | Admin login fixed: Auth0 API needed a client grant (User-Delegated Access) for the app; admin page now shows Auth0's error text | Login bounced back without a visible reason | |
 | 2026-12-14 | Auth0 login themed via the no-code editor (colours, Special Elite WOFF with CORS, logo PNG); values in `docs/AUTH0-THEME.md` | Page templates need a custom domain | |
+| 2026-12-14 | Confirmations as toasts (guestbook and privacy forms); forms clear for another message | Clare: the thank-you text was easy to miss | |
+| 2026-12-14 | Optional confirmation email to readers when their privacy-page message is dealt with; fixed text only; request kept if sending fails | Clare's request; fixed text avoids our domain relaying spam | |

@@ -13,7 +13,7 @@ import { generateKeyPair, exportJWK, SignJWT, createLocalJWKSet } from "jose";
 import { useKeysForTesting } from "../lib/auth.mjs";
 
 const SITE = "https://iread.example";
-let server, dir, guestbook, admin, privateKey, emails = [];
+let server, dir, guestbook, admin, privateKey, emails = [], brevoDown = false;
 
 before(async () => {
   dir = await mkdtemp(join(tmpdir(), "blobs-"));
@@ -43,6 +43,7 @@ before(async () => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     if (String(url).startsWith("https://api.brevo.com/")) {
+      if (brevoDown) return new Response("{}", { status: 500 });
       emails.push(JSON.parse(init.body));
       return new Response("{}", { status: 201 });
     }
@@ -195,4 +196,47 @@ test("privacy requests work even with the guestbook off; admin sees and deletes 
   } finally {
     process.env.GUESTBOOK_ENABLED = "true";
   }
+});
+
+async function postRequest(fields) {
+  const { body: challenge } = await callGuestbook("GET", { path: "/api/request", query: "?challenge=1" });
+  const solution = await solveChallenge({ challenge, deriveKey });
+  const altcha = btoa(JSON.stringify({ challenge, solution }));
+  const res = await callGuestbook("POST", { path: "/api/request", body: { ...fields, altcha } });
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  const { body } = await callAdmin("GET", "entries", { token: await adminToken() });
+  return body.requests.at(-1);
+}
+
+test("resolve: reader gets a fixed-text confirmation, then the request is gone", async () => {
+  const token = await adminToken();
+  const r = await postRequest({ message: "Please remove: <a href=http://spam>cheap pills</a>", email: "reader@example.org" });
+  const res = await callAdmin("POST", "resolve", { token, body: { id: r.id } });
+  assert.equal(res.status, 200);
+  const mail = emails.at(-1);
+  assert.equal(mail.to[0].email, "reader@example.org");
+  assert.match(mail.subject, /dealt with/);
+  assert.doesNotMatch(JSON.stringify(mail), /spam|pills/, "never repeats what the reader typed");
+  assert.match(mail.textContent, /https:\/\/iread\.example\/privacy\//);
+  assert.ok(!res.body.requests.some((x) => x.id === r.id));
+});
+
+test("resolve: if the email fails, the request is kept; no email address means use delete", async () => {
+  const token = await adminToken();
+  const r = await postRequest({ message: "remove mine", email: "reader2@example.org" });
+  brevoDown = true;
+  try {
+    const res = await callAdmin("POST", "resolve", { token, body: { id: r.id } });
+    assert.equal(res.status, 502);
+    assert.equal(res.body.error, "email_failed");
+  } finally { brevoDown = false; }
+  const { body } = await callAdmin("GET", "entries", { token });
+  assert.ok(body.requests.some((x) => x.id === r.id), "kept for a retry");
+  await callAdmin("POST", "delete", { token, body: { id: r.id } });
+
+  const noMail = await postRequest({ message: "no reply wanted" });
+  assert.equal((await callAdmin("POST", "resolve", { token, body: { id: noMail.id } })).body.error, "no_email");
+  assert.equal((await callAdmin("POST", "resolve", { token, body: { id: "nope" } })).status, 404);
+  assert.equal((await callAdmin("POST", "resolve", { body: { id: noMail.id } })).status, 403, "admins only");
+  await callAdmin("POST", "delete", { token, body: { id: noMail.id } });
 });

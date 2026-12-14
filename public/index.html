@@ -151,7 +151,23 @@
   }
   .gb-send:disabled { opacity: .5; cursor: wait; }
   .gb-error { font-family: var(--font-type); font-size: 14px; color: #9A3B2E; margin: 12px 0 0; }
-  .gb-thanks { font-family: var(--font-type); font-size: var(--size-caption); margin: 0; }
+  /* Confirmation toast: fixed at the bottom, reversed colours, so it stands out. */
+  .gb-toast {
+    position: fixed; left: 50%; bottom: 20px; z-index: 10;
+    width: min(26rem, calc(100% - 32px));
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--ink); color: var(--paper);
+    border-radius: 10px; padding: 14px 14px 14px 18px;
+    box-shadow: 0 6px 24px rgba(43, 40, 37, .28);
+    font-family: var(--font-type); font-size: 15px; line-height: 1.45;
+    transform: translate(-50%, 0); opacity: 1;
+    transition: transform .25s ease-out, opacity .25s ease-out;
+  }
+  .gb-toast[hidden] { display: flex; visibility: hidden; transform: translate(-50%, 24px); opacity: 0; }
+  .gb-toast .tick { font-size: 20px; line-height: 1; }
+  .gb-toast p { margin: 0; flex: 1; }
+  .gb-toast button { background: transparent; color: var(--paper); border: 0; padding: 0 4px; font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
+  @media (prefers-reduced-motion: reduce) { .gb-toast { transition: none; } }
   .gb-privacy a { color: var(--ink-soft); }
   .site-foot { text-align: center; padding: 0 0 40px; font-family: var(--font-type); font-size: 13px; }
   .site-foot a { color: var(--ink-soft); }
@@ -227,12 +243,16 @@
       <button class="gb-send" type="submit" id="gb-send">Send</button>
       <p class="gb-error" id="gb-error" role="alert" hidden></p>
     </form>
-    <p class="gb-thanks" id="gb-thanks" role="status" hidden>Thank you! Your note will appear here once it's been read.</p>
 
     <p class="gb-privacy">Notes are read before they appear here. We keep your name (if you give one), your note, the date and your country, worked out from your connection. No email address, no IP address, no cookies. <a href="/privacy/">Privacy, and how to have your note removed</a>.</p>
   </section>
 </main>
 <footer class="site-foot"><a href="/privacy/">Privacy</a></footer>
+<div class="gb-toast" id="gb-toast" role="status" aria-live="polite" hidden>
+  <span class="tick" aria-hidden="true">✓</span>
+  <p>Thank you! Your note will appear here once it's been read.</p>
+  <button type="button" id="gb-toast-close" aria-label="Close">×</button>
+</div>
 
 <script>
   // The number shown is how many times the page was opened from the book's
@@ -408,6 +428,20 @@
       sendBtn.textContent = "Send";
     }
 
+    // Success: a toast at the bottom of the screen, and a cleared form.
+    var toast = document.getElementById("gb-toast");
+    var toastTimer;
+    function hideToast() { toast.hidden = true; }
+    function showToast() {
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 8000);
+    }
+    document.getElementById("gb-toast-close").addEventListener("click", function () {
+      clearTimeout(toastTimer);
+      hideToast();
+    });
+
     message.addEventListener("input", function () {
       errorEl.hidden = true;
       var left = MAX - chars(message.value);
@@ -439,8 +473,12 @@
         .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
         .then(function (r) {
           if (r.ok && r.data.ok) {
-            form.hidden = true;
-            document.getElementById("gb-thanks").hidden = false;
+            form.reset();
+            if (widget && widget.reset) widget.reset();
+            document.getElementById("gb-left").textContent = MAX + " characters left";
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send";
+            showToast();
             return;
           }
           var why = r.data && r.data.error;

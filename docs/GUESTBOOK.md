@@ -20,7 +20,10 @@ section stays hidden and the poem and counter work as before.
 6. `/privacy/` explains what's stored and has a contact/removal form. Messages go to
    `/api/request` (always on, even when the guestbook is off), wait in the admin page
    under "Messages via the privacy page", and the admin gets the same kind of email.
-   The reader's email address is optional and is deleted with the message.
+   The reader's email address is optional. If given, the admin can choose "Done, email
+   confirmation": the reader gets a short fixed-text email (it never repeats what they typed,
+   so the form can't be used to send other people's words from our domain), then the message
+   and address are deleted. If the email fails, the message stays for a retry.
 
 Stored per note: name (if given), note, country code, date and time. No email
 address, no IP address, nothing on the reader's device.

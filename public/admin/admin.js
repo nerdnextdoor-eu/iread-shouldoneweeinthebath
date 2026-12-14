@@ -86,21 +86,33 @@
       ok.addEventListener("click", function () { act("approve", entry.id, "Approved: it's on the page now."); });
       actions.appendChild(ok);
     }
-    // Delete asks once more on the same button, so a slip of the thumb can't delete.
-    var del = document.createElement("button");
-    del.className = "delete";
-    var label = kind === "request" ? "Done, delete" : "Delete";
-    del.textContent = label;
-    del.addEventListener("click", function () {
-      if (!del.classList.contains("sure")) {
-        del.classList.add("sure");
-        del.textContent = "Sure? " + label;
-        setTimeout(function () { del.classList.remove("sure"); del.textContent = label; }, 4000);
-        return;
-      }
-      act("delete", entry.id, "Deleted.");
-    });
-    actions.appendChild(del);
+    // Buttons that delete or email ask once more ("Sure? …"), so a slip of the thumb can't.
+    function twoStep(className, label, onConfirm) {
+      var b = document.createElement("button");
+      b.className = className;
+      b.textContent = label;
+      b.addEventListener("click", function () {
+        if (!b.classList.contains("sure")) {
+          b.classList.add("sure");
+          b.textContent = "Sure? " + label;
+          setTimeout(function () { b.classList.remove("sure"); b.textContent = label; }, 4000);
+          return;
+        }
+        onConfirm();
+      });
+      actions.appendChild(b);
+    }
+
+    if (kind === "request" && entry.email) {
+      twoStep("approve", "Done, email confirmation", function () {
+        act("resolve", entry.id, "Done: confirmation sent and message deleted.");
+      });
+      twoStep("delete", "Done, no email", function () { act("delete", entry.id, "Deleted."); });
+    } else {
+      twoStep("delete", kind === "request" ? "Done, delete" : "Delete", function () {
+        act("delete", entry.id, "Deleted.");
+      });
+    }
 
     card.appendChild(actions);
     return card;
@@ -134,7 +146,13 @@
     document.querySelectorAll("#app button").forEach(function (b) { b.disabled = true; });
     api(action, { id: id })
       .then(function (data) { renderBook(data); status(done); })
-      .catch(handleError)
+      .catch(function (err) {
+        if (err && err.message === "email_failed") {
+          status("The confirmation email couldn't be sent. The message is still here; please try again later.", true);
+        } else {
+          handleError(err);
+        }
+      })
       .then(function () {
         document.querySelectorAll("#app button").forEach(function (b) { b.disabled = false; });
         updateResetButton();

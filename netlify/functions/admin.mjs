@@ -7,6 +7,9 @@
 // POST /api/admin/approve        { id }
 // POST /api/admin/delete         { id }   a note or a request (deleting a request
 //                                         also deletes any email address in it)
+// POST /api/admin/resolve        { id }   a request: email the reader a fixed-text
+//                                         confirmation, then delete the request.
+//                                         If the email fails, the request is kept.
 // GET  /api/admin/counts         the reader counter, all of it
 // POST /api/admin/reset-counter  { confirm: "reset_the_counter" }
 //
@@ -16,6 +19,7 @@ import { env, guestbookEnabled } from "../../lib/env.mjs";
 import { requireAdmin, NotAllowed } from "../../lib/auth.mjs";
 import { STORE, readBook, updateBook, approve, remove } from "../../lib/guestbook.mjs";
 import { readCounts, resetCounts } from "../../lib/tally.mjs";
+import { sendConfirmation } from "../../lib/notify.mjs";
 
 const headers = { "content-type": "application/json", "cache-control": "no-store" };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
@@ -69,6 +73,19 @@ export default async (req, context) => {
         if (typeof body.id !== "string") return json({ error: "bad_request" }, 400);
         const change = action === "approve" ? approve : remove;
         const { pending, approved, requests } = await updateBook(book(), (b) => change(b, body.id));
+        return json({ pending, approved, requests });
+      }
+      if (action === "resolve") {
+        if (typeof body.id !== "string") return json({ error: "bad_request" }, 400);
+        const request = (await readBook(book())).requests.find((r) => r.id === body.id);
+        if (!request) return json({ error: "not_found" }, 404);
+        if (!request.email) return json({ error: "no_email" }, 400);
+        const sent = await sendConfirmation({
+          apiKey: env("BREVO_API_KEY"), from: env("MAIL_FROM"), to: request.email,
+          siteUrl: new URL("/", req.url).href,
+        });
+        if (!sent) return json({ error: "email_failed" }, 502);
+        const { pending, approved, requests } = await updateBook(book(), (b) => remove(b, body.id));
         return json({ pending, approved, requests });
       }
       if (action === "reset-counter") {
