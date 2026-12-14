@@ -180,11 +180,24 @@
   });
 
   // ---- Login ----
+  // Auth0 sends a refused login back here with ?error=…&error_description=…;
+  // show that reason instead of quietly returning to "Sign in".
+  function loginProblem(description) {
+    $("login-error").textContent = "Signing in didn't work. Auth0 said: " + description;
+    $("login-error").hidden = false;
+    show("login-view");
+  }
+
   function handleError(err) {
     if (err && err.forbidden) {
       problem("This account isn't the guestbook admin.", true);
+    } else if (err && err.error === "auth0_error") {
+      loginProblem(err.description);
     } else if (err && (err.error === "login_required" || err.error === "consent_required")) {
       show("login-view");
+    } else if (err && err.error_description) {
+      // errors from the last login step (handleRedirectCallback)
+      loginProblem(err.error_description);
     } else {
       console.error(err);
       status("Something went wrong. Please try again in a moment.", true);
@@ -223,8 +236,9 @@
           });
         }
         if (q.has("error")) {
+          var description = q.get("error_description") || q.get("error");
           history.replaceState({}, document.title, location.pathname);
-          throw { error: "login_required" };
+          throw { error: "auth0_error", description: description };
         }
       })
       .then(function () { return client.isAuthenticated(); })

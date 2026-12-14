@@ -20,6 +20,7 @@ The page the QR code at the back of *Should One Wee In The Bath?* (by Caroline) 
 | `test/*.test.mjs` | Tests (`npm test`): counter, guestbook, CAPTCHA, admin login check, both functions end to end |
 | `netlify/functions/guestbook.mjs`, `admin.mjs` | Guestbook API and admin API (see `docs/GUESTBOOK.md`) |
 | `public/admin/` | Admin portal: approve/delete notes, counter data and reset |
+| `public/brand/login-logo.png`, `docs/AUTH0-THEME.md` | Logo and theme values for the Auth0 login page |
 | `public/vendor/` | ALTCHA and Auth0 browser libraries, stored on this site (MIT licences included) |
 | `lib/guestbook.mjs`, `captcha.mjs`, `auth.mjs`, `notify.mjs`, `env.mjs` | Guestbook logic |
 | `netlify.toml` | Netlify settings: publish `public/`, no build step; security headers for `/admin/` |

@@ -82,6 +82,10 @@ Brevo says senders on an authenticated domain don't need verifying.
 3. **Applications → APIs → Create API**: name `iread admin API`, identifier
    `https://iread.shouldoneweeinthebath.stream/api/admin`, signing algorithm **RS256**.
    (The identifier is just a name; nothing is fetched from it.)
+   Then in that API's **Application Access** tab: next to `iread admin`, **Edit** → grant
+   **User-Delegated Access** (no permissions needed), Save. Without this, login bounces back
+   with "Client … is not authorized to access resource server" (Auth0's per-app authorization;
+   keep that policy rather than "All apps allowed").
 4. **Authentication → Passwordless → Email**: switch on. In Settings, set From to
    `noreply@notify.shouldoneweeinthebath.stream`, turn on **Disable Sign Ups**, save.
    In its Applications tab, enable it for `iread admin`.

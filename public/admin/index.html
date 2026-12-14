@@ -44,6 +44,7 @@
 
   .center { text-align: center; padding: 48px 0; }
   .center p { margin: 0 0 20px; }
+  .center .login-error { margin: 20px 0 0; color: var(--warn); font-size: 14px; overflow-wrap: anywhere; }
 
   .entry { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 0 0 12px; }
   .entry .meta { font-size: 13px; color: var(--ink-soft); margin: 0 0 6px; }
@@ -83,6 +84,7 @@
   <div class="center" id="login-view" hidden>
     <p>Sign in with your email address. You'll get a one-time code by email.</p>
     <button class="primary" id="login">Sign in</button>
+    <p class="login-error" id="login-error" role="alert" hidden></p>
   </div>
 
   <!-- Shown when something isn't set up or the account isn't the admin -->

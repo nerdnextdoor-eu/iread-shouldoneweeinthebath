@@ -36,3 +36,5 @@ For the project report and the pro-bono invoice. Fill in the time column as you 
 | 2026-12-13 | Guestbook built on branch `iteration-3-guestbook`: functions, admin page, tests (13 new), setup guide `docs/GUESTBOOK.md` | | |
 | 2026-12-14 | Privacy page `/privacy/` with contact/removal form (`/api/request`, optional email, deleted with the message); footer link on the page | GDPR Art. 13 asks for the controller's identity and contact details; Clare: no email address on the page | |
 | 2026-12-14 | Admin user: password user for testing, email-code user before handover | Auth0 can't create passwordless users in the dashboard | |
+| 2026-12-14 | Admin login fixed: Auth0 API needed a client grant (User-Delegated Access) for the app; admin page now shows Auth0's error text | Login bounced back without a visible reason | |
+| 2026-12-14 | Auth0 login themed via the no-code editor (colours, Special Elite WOFF with CORS, logo PNG); values in `docs/AUTH0-THEME.md` | Page templates need a custom domain | |

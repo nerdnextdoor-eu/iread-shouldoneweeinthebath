@@ -23,3 +23,10 @@
     Referrer-Policy = "no-referrer"
     Cache-Control = "no-cache"
     Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.auth0.com; frame-src https://*.auth0.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://*.auth0.com"
+
+# The Special Elite WOFF is also used by the Auth0 login page (theme "Font URL"),
+# which loads it from Auth0's domain: allow that cross-origin font request.
+[[headers]]
+  for = "/fonts/*.woff"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
